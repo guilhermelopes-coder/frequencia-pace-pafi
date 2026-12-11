@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frequência">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<title>Frequência PACE &amp; PAFI – ACM Rio</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#fff; --ink:#1b2430; --muted:#667085; --line:#e3e7ec;
+  --brand:#c8102e; --brand-ink:#fff; --brand-soft:#fde8eb;
+  --p:#1f9d55; --p-soft:#e3f6ea; --f:#d64545; --f-soft:#fbe7e7; --j:#d98b00; --j-soft:#fff3dc;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--brand);color:var(--brand-ink);padding:14px 16px 0;position:sticky;top:0;z-index:20}
+header h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+header .sub{font-size:12px;opacity:.85;margin-top:2px;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#ffd34d;display:inline-block}
+.dot.ok{background:#7CFC9A}
+nav{display:flex;gap:4px;margin-top:12px}
+nav button{flex:1;background:transparent;border:0;color:#fff;opacity:.75;padding:10px 4px;font-weight:600;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:920px;margin:0 auto;padding:14px 12px 90px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar > *{flex:1 1 130px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+input,select,textarea{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 11px;width:100%;min-height:42px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:#eef1f4;min-height:42px}
+.btn.pri{background:var(--brand);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.danger{background:var(--f-soft);color:var(--f)}
+.btn:disabled{opacity:.5;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:12px;padding:10px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat.p b{color:var(--p)} .stat.f b{color:var(--f)} .stat.j b{color:var(--j)}
+#tab-chamada .stat.p,#tab-chamada .stat.f,#tab-chamada .stat.j{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#tab-chamada .stat.p b,#tab-chamada .stat.f b,#tab-chamada .stat.j b{font-size:34px;line-height:1.1}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;gap:8px}
+.row-top{display:flex;align-items:center;gap:10px}
+.av{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#dde3ea;flex:0 0 52px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#556;font-size:17px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.who{flex:1;min-width:0}
+.who .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .m{font-size:12px;color:var(--muted);margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#eef1f4;color:#445}
+.tag.ok{background:var(--p-soft);color:var(--p)} .tag.warn{background:var(--j-soft);color:#9a6200} .tag.bad{background:var(--f-soft);color:var(--f)}
+.tag.pace{background:#e6efff;color:#2753c9} .tag.pafi{background:#f0e8ff;color:#6b3fc4}
+.pfj{display:flex;gap:6px}
+.pfj button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer;font-size:15px}
+.pfj button.P.on{background:var(--p);border-color:var(--p);color:#fff}
+.pfj button.F.on{background:var(--f);border-color:var(--f);color:#fff}
+.pfj button.J.on{background:var(--j);border-color:var(--j);color:#fff}
+.just{display:flex;gap:6px}
+.just input{flex:1}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;background:var(--card);border-radius:var(--radius);border:1px dashed var(--line)}
+.empty b{display:block;color:var(--ink);margin-bottom:6px;font-size:16px}
+.fab{position:fixed;right:16px;bottom:18px;z-index:15;border-radius:999px;padding:14px 18px;box-shadow:0 6px 18px rgba(200,16,46,.35)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#f8fafb;color:var(--muted);font-weight:600;font-size:12px}
+td.c,th.c{text-align:center}
+.tbl-wrap{overflow-x:auto}
+.pct{font-weight:700}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(15,20,30,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 12px;font-size:18px}
+.sec{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.sec h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .full{grid-column:1/-1}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.photo-box{display:flex;align-items:center;gap:14px}
+.photo-box .av{width:88px;height:88px;flex-basis:88px;font-size:26px}
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.doc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.doc a{color:#2753c9;font-weight:600}
+.actions{display:flex;gap:8px;justify-content:space-between;position:sticky;bottom:-16px;background:#fff;padding:10px 0 4px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.hide{display:none!important}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inst{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.inst:hover{background:rgba(255,255,255,.28)}
+.passos{margin:0;padding-left:20px;font-size:14px;line-height:1.55}
+.passos li{margin-bottom:4px}
+.tag.cat{background:#e8f1ff;color:#1d4ed8}
+.banner{background:var(--j-soft);color:#7a4d00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+#gate{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#c8102e,#7d0a1d);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate.hide{display:none}
+.hlogo{height:40px;background:#fff;border-radius:10px;padding:4px 7px;flex:0 0 auto}
+.gbox{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.gbox h2{margin:10px 0 4px;font-size:20px}
+.gbox .logo{width:64px;height:64px;border-radius:16px;background:var(--brand);color:#fff;font-size:30px;display:inline-flex;align-items:center;justify-content:center}
+.gbox .acc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:16px 0;text-align:left}
+.gbox .acc img{width:40px;height:40px;border-radius:50%}
+.gbox .btn{width:100%;margin-top:8px}
+.uchip{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px}
+.uchip b{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:999px;font-weight:600}
+.uchip button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}
+@media(max-width:560px){#uEmail{display:none}}
+.dias{display:flex;flex-wrap:wrap;gap:6px}
+.dias label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
+.dias input{width:auto;min-height:0}
+.tag.auto{background:#fde2e2;color:#a61b1b}
+.tag.sem{background:#eef1f4;color:#667085}
+#gBtn{display:flex;justify-content:center;margin:14px 0 4px;min-height:44px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1 style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="ACM" class="hlogo">Frequência · PACE &amp; PAFI</h1><button class="inst hide" id="btnInstalar" type="button">⬇ Instalar app</button></div>
+  <div class="sub"><span class="dot" id="conn"></span><span id="connTxt">Conectando…</span><span class="uchip"><b id="uPapel"></b><span id="uEmail"></span><button id="btnSair" type="button">Sair</button></span></div>
+  <nav>
+    <button data-tab="chamada" class="on">Chamada</button>
+    <button data-tab="alunos">Alunos</button>
+    <button data-tab="turmas">Turmas</button>
+    <button data-tab="relatorio">Relatório</button>
+    <button data-tab="equipe" class="hide" id="navEquipe">Equipe</button>
+  </nav>
+</header>
+
+<div id="gate"><div class="gbox">
+  <img src="logo.png" alt="ACM" style="height:96px">
+  <h2>Frequência PACE &amp; PAFI</h2>
+  <div class="note" style="font-size:13px">ACM Rio · acesso restrito à equipe</div>
+  <div id="gateBody"><p class="note">Verificando sua conta…</p></div>
+</div></div>
+
+<main>
+  <div id="banner" class="banner hide"></div>
+
+  <div class="bar" id="filtros">
+    <div class="field"><label>Projeto</label>
+      <select id="fProjeto"><option value="">Todos</option><option>PACE</option><option>PAFI</option></select></div>
+    <div class="field"><label>Unidade</label>
+      <select id="fUnidade"><option value="">Todas</option><option>Lapa</option><option>Ilha</option></select></div>
+    <div class="field"><label>Turma / horário</label>
+      <select id="fTurma"><option value="">Todas</option></select></div>
+  </div>
+
+  <!-- CHAMADA -->
+  <section id="tab-chamada">
+    <div class="bar">
+      <div class="field"><label>Data da aula</label><input type="date" id="dataAula"></div>
+      <div class="field hide" style="justify-content:flex-end"><button class="btn pri" id="btnCatraca" type="button">🚪 Importar catraca</button></div>
+      <div class="field" style="justify-content:flex-end"><button class="btn ghost" id="todosP">Marcar todos presentes</button></div>
+      <div class="field so-gestor" style="justify-content:flex-end"><button class="btn danger" id="btnFechar" title="Lança falta para quem não tem presença registrada no dia">⏰ Fechar dia (faltas)</button></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:-4px 0 6px"><input type="checkbox" id="soAula" style="width:auto;min-height:0"> Mostrar só quem tem aula neste dia</label>
+    <div id="infoDia" class="note" style="margin:0 0 4px"></div>
+    <div id="autoCat" class="note" style="margin:0 0 10px"></div>
+    <div class="stats">
+      <div class="stat"><b id="sT">0</b><span>Alunos</span><div id="sGrupos" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin-top:6px"></div></div>
+      <div class="stat p"><b id="sP">0</b><span>Presentes</span></div>
+      <div class="stat f"><b id="sF">0</b><span>Faltas</span></div>
+      <div class="stat j"><b id="sJ">0</b><span>Justif.</span></div>
+    </div>
+    <div class="list" id="listaChamada"></div>
+  </section>
+
+  <!-- ALUNOS -->
+  <section id="tab-alunos" class="hide">
+    <div class="bar">
+      <div class="field" style="flex:3 1 220px"><label>Buscar</label><input id="busca" placeholder="Nome ou matrícula"></div>
+      <div class="field so-gestor" style="justify-content:flex-end"><button class="btn ghost" id="btnImport">Importar lista (CSV)</button></div>
+    </div>
+    <div class="list" id="listaAlunos"></div>
+    <button class="btn pri fab so-gestor" id="btnNovo">+ Novo aluno</button>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section id="tab-relatorio" class="hide">
+    <div class="bar">
+      <div class="field"><label>Período</label><select id="perRel"><option value="mes">Por mês</option><option value="dia">Por dia</option></select></div>
+      <div class="field" id="boxMesRel"><label>Mês</label><input type="month" id="mesRel"></div>
+      <div class="field hide" id="boxDiaRel"><label>Dia</label><input type="date" id="diaRel"></div>
+    </div>
+    <div class="bar">
+      <button class="btn pri" id="pdfRel">Exportar PDF</button>
+      <button class="btn ghost" id="printRel">Imprimir</button>
+      <button class="btn ghost" id="copiarRel">Copiar tabela (CSV)</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="rAulas">0</b><span>Aulas</span></div>
+      <div class="stat p"><b id="rP">0</b><span>Presenças</span></div>
+      <div class="stat f"><b id="rF">0</b><span>Faltas</span></div>
+      <div class="stat j"><b id="rJ">0</b><span>Justif.</span></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Aluno</th><th class="c">P</th><th class="c">F</th><th class="c">J</th><th class="c">% Freq.</th></tr></thead>
+      <tbody id="tbRel"></tbody>
+    </table></div>
+    <p class="note">Presenças marcadas com 🚪 vieram da catraca da portaria (Pacto), importadas pelo botão Importar catraca (e pela rotina da noite) pela matrícula do aluno. Marcações feitas pelo professor não são sobrescritas.</p>
+    <p class="note">% de frequência = presenças ÷ aulas registradas do aluno no mês (faltas justificadas contam como ausência, mas ficam separadas).</p>
+  </section>
+
+  <!-- TURMAS -->
+  <section id="tab-turmas" class="hide">
+    <div class="bar so-gestor"><div class="field" style="justify-content:flex-end"><button class="btn pri" id="btnNovaTurma">+ Nova turma</button></div></div>
+    <label class="sec so-gestor" style="display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" id="chkSemTurma" style="width:auto;min-height:0"> Lançar falta automática também para alunos <b>sem turma</b> (todos os dias, de segunda a sábado)</label>
+    <div class="list" id="listaTurmas"></div>
+    <p class="note">A falta automática (depois das 22h) é lançada nos dias da semana da turma do aluno. Alunos sem turma recebem falta de segunda a sábado enquanto a opção acima estiver marcada (padrão).</p>
+  </section>
+
+  <!-- EQUIPE -->
+  <section id="tab-equipe" class="hide">
+    <div class="sec">
+      <h3>Autorizar acesso</h3>
+      <div class="grid2">
+        <div class="field full"><label>E-mail</label><input type="email" id="eqEmail" placeholder="nome.sobrenome@acmrio.org.br"></div>
+        <div class="field"><label>Nome</label><input id="eqNome"></div>
+        <div class="field"><label>Perfil</label><select id="eqPapel"><option value="equipe">Equipe Social</option><option value="supervisor">Supervisor</option><option value="admin">Administrador</option></select></div>
+      </div>
+      <button class="btn pri" id="eqAdd" type="button" style="margin-top:10px">Autorizar</button>
+      <p class="note">Ao autorizar, o app mostra a mensagem com o link de acesso para enviar à pessoa. Ela entra com a conta Google @acmrio.org.br.</p>
+    </div>
+    <div class="sec">
+      <h3>🔗 Link de acesso ao sistema</h3>
+      <div class="just"><input id="eqLink" readonly><button class="btn" type="button" id="eqCopiarLink">Copiar</button></div>
+      <p class="note">Funciona em qualquer navegador, no computador ou no celular, com a conta Google @acmrio.org.br da pessoa.</p>
+    </div>
+    <div class="sec so-admin">
+      <h3>📦 Importar backup do app antigo (Claude)</h3>
+      <p class="note" style="margin-top:0">Escolha o arquivo <b>backup-frequencia-*.json</b> exportado no app antigo. Alunos, turmas, frequência, acessos, fotos e anexos são copiados; registros com o mesmo identificador são atualizados, sem duplicar.</p>
+      <span class="btn ghost filebtn">Escolher arquivo de backup<input type="file" accept=".json,application/json" id="inBackup"></span>
+      <div class="note" id="backupMsg"></div>
+    </div>
+    <div class="sec">
+      <h3>🤖 Automação da catraca</h3>
+      <div id="logAuto" class="note" style="margin:0">Carregando…</div>
+    </div>
+    <div id="eqPendentes"></div>
+    <div class="list" id="eqLista"></div>
+  </section>
+</main>
+
+<!-- MODAL ALUNO -->
+<div class="ov" id="ovAluno"><div class="sheet">
+  <h2 id="mTitulo">Novo aluno</h2>
+  <form id="formAluno" autocomplete="off">
+    <div class="sec">
+      <h3>Foto</h3>
+      <div class="photo-box">
+        <div class="av" id="mFoto">?</div>
+        <div>
+          <span class="btn ghost filebtn" id="fotoBtn">Escolher / tirar foto<input type="file" accept="image/*" id="inFoto"></span>
+          <div class="note">JPG ou PNG. A foto é reduzida automaticamente.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Dados pessoais</h3>
+      <div class="grid2">
+        <div class="field full"><label>Nome completo *</label><input name="nome" required></div>
+        <div class="field"><label>Matrícula (Pacto)</label><input name="matricula"></div>
+        <div class="field"><label>Data de nascimento</label><input type="date" name="nascimento"></div>
+        <div class="field"><label>Projeto *</label><select name="projeto" required><option>PACE</option><option>PAFI</option></select></div>
+        <div class="field"><label>Unidade *</label><select name="unidade" required><option>Lapa</option><option>Ilha</option></select></div>
+        <div class="field"><label>Turma / horário</label><select name="turmaId"><option value="">Sem turma</option></select></div>
+        <div class="field"><label>Sexo</label><select name="sexo"><option value="">—</option><option value="F">Feminino</option><option value="M">Masculino</option></select></div>
+        <div class="field"><label>CPF</label><input name="cpf" inputmode="numeric"></div>
+        <div class="field"><label>Telefone</label><input name="telefone" inputmode="tel"></div>
+        <div class="field full"><label>E-mail</label><input type="email" name="email"></div>
+        <div class="field full"><label>Endereço</label><input name="endereco"></div>
+        <div class="field"><label>Contato de emergência</label><input name="emergenciaNome"></div>
+        <div class="field"><label>Telefone de emergência</label><input name="emergenciaTel" inputmode="tel"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>PAR-Q+</h3>
+      <div class="grid2">
+        <div class="field"><label>Situação</label>
+          <select name="parqStatus">
+            <option value="pendente">Pendente</option>
+            <option value="apto">Apto (todas respostas "não")</option>
+            <option value="liberacao">Requer liberação médica</option>
+          </select></div>
+        <div class="field"><label>Data de preenchimento</label><input type="date" name="parqData"></div>
+      </div>
+      <div class="doc" id="parqDoc"></div>
+      <span class="btn ghost filebtn upl" style="margin-top:8px">Anexar PAR-Q+ (PDF ou foto)<input type="file" accept="application/pdf,image/*" id="inParq"></span>
+    </div>
+
+    <div class="sec">
+      <h3>Atestado médico</h3>
+      <div class="grid2">
+        <div class="field"><label>Data de emissão</label><input type="date" name="atestadoEmissao"></div>
+        <div class="field"><label>Válido até</label><input type="date" name="atestadoValidade"></div>
+        <div class="field full"><label>Médico / CRM</label><input name="atestadoMedico"></div>
+      </div>
+      <div class="doc" id="atestDoc"></div>
+      <span class="btn ghost filebtn upl" style="margin-top:8px">Anexar atestado (PDF ou foto)<input type="file" accept="application/pdf,image/*" id="inAtest"></span>
+    </div>
+
+    <div class="sec">
+      <h3>Observações</h3>
+      <textarea name="obs" placeholder="Restrições, medicamentos de uso contínuo, observações do professor…"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" name="ativo" style="width:auto;min-height:0"> Aluno ativo (aparece na chamada)</label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn danger" id="btnExcluir">Excluir</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" data-close>Cancelar</button>
+        <button type="submit" class="btn pri" id="btnSalvar">Salvar</button>
+      </div>
+    </div>
+  </form>
+</div></div>
+
+<!-- MODAL IMPORT -->
+<div class="ov" id="ovImport"><div class="sheet">
+  <h2>Importar alunos</h2>
+  <p class="note" style="font-size:13px">Cole uma lista ou escolha um arquivo CSV exportado do Pacto. Colunas aceitas (com cabeçalho, separadas por <b>;</b> ou <b>,</b>):<br>
+  <code>matricula; nome; projeto; unidade; nascimento; telefone; email; turma</code><br>
+  Datas em dd/mm/aaaa ou aaaa-mm-dd. Projeto = PACE ou PAFI; unidade = Lapa ou Ilha. Matrículas já cadastradas são atualizadas.</p>
+  <span class="btn ghost filebtn" style="margin:8px 0">Escolher arquivo CSV<input type="file" accept=".csv,text/csv,text/plain" id="inCsv"></span>
+  <textarea id="txtCsv" style="min-height:160px" placeholder="matricula;nome;projeto;unidade;nascimento;telefone;email;turma&#10;12345;Maria da Silva;PACE;Lapa;12/03/1950;21999990000;;Seg/Qua 9h"></textarea>
+  <div class="note" id="impPrev"></div>
+  <div class="actions">
+    <span></span>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="button" class="btn pri" id="btnDoImport">Importar</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- CONFIRM -->
+<div class="ov" id="ovConf"><div class="sheet" style="max-width:420px">
+  <h2 id="confTxt">Confirmar?</h2>
+  <div class="actions"><span></span><div style="display:flex;gap:8px">
+    <button class="btn" id="confNo">Cancelar</button><button class="btn danger" id="confYes">Confirmar</button></div></div>
+</div></div>
+
+<!-- MODAL CATRACA -->
+<div class="ov" id="ovCatraca"><div class="sheet" style="max-width:560px">
+  <h2>Importação da catraca</h2>
+  <div id="catResumo"></div>
+  <div id="catNovos"></div>
+  <div class="actions"><span></span><button type="button" class="btn pri" data-close>Fechar</button></div>
+</div></div>
+
+<!-- MODAL ACESSO AUTORIZADO -->
+<div class="ov" id="ovAutorizado"><div class="sheet" style="max-width:520px">
+  <h2>Acesso autorizado</h2>
+  <p class="note" style="font-size:13px">Envie esta mensagem para a pessoa com o link de acesso ao sistema:</p>
+  <textarea id="autMsg" style="min-height:150px" readonly></textarea>
+  <div class="bar" style="margin-top:10px">
+    <button type="button" class="btn pri" id="autCopiar">Copiar mensagem</button>
+    <a class="btn ghost" id="autEmail" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">Enviar por e-mail</a>
+    <a class="btn ghost" id="autZap" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">Enviar por WhatsApp</a>
+  </div>
+  <div class="actions"><span></span><button type="button" class="btn" data-close>Fechar</button></div>
+</div></div>
+
+<!-- MODAL INSTALAR -->
+<div class="ov" id="ovInstalar"><div class="sheet" style="max-width:520px">
+  <h2>Instalar o app de Frequência</h2>
+  <div class="sec">
+    <h3>💻 Computador (Windows ou Mac)</h3>
+    <ol class="passos">
+      <li>Abra o link do app no <b>Chrome</b> ou no <b>Edge</b>.</li>
+      <li>Toque em <b>⬇ Instalar app</b> no topo, ou no ícone de instalar na barra de endereço.</li>
+      <li>O app ganha janela e ícone próprios, e fica no menu Iniciar.</li>
+    </ol>
+  </div>
+  <div class="sec">
+    <h3>📱 Celular Android (Chrome)</h3>
+    <ol class="passos">
+      <li>Abra o link do app no Chrome e entre com a conta Google @acmrio.org.br.</li>
+      <li>Toque no menu <b>⋮</b> → <b>Adicionar à tela inicial</b>.</li>
+    </ol>
+  </div>
+  <div class="sec">
+    <h3>📱 iPhone (Safari)</h3>
+    <ol class="passos">
+      <li>Abra o link do app no Safari e entre com a conta Google @acmrio.org.br.</li>
+      <li>Toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</li>
+    </ol>
+  </div>
+  <p class="note" style="font-size:13px">Os dados ficam salvos na nuvem: chamadas feitas no celular aparecem no computador e vice-versa. Cada professor precisa ser autorizado na aba Equipe.</p>
+  <div class="actions">
+    <button type="button" class="btn ghost" id="copiarLink">Copiar link do app</button>
+    <button type="button" class="btn pri" data-close>Entendi</button>
+  </div>
+</div></div>
+
+<!-- MODAL TURMA -->
+<div class="ov" id="ovTurma"><div class="sheet" style="max-width:520px">
+  <h2 id="tTitulo">Nova turma</h2>
+  <form id="formTurma" autocomplete="off">
+    <div class="grid2">
+      <div class="field full"><label>Nome da turma *</label><input name="nome" required placeholder="Ex.: PAFI Hidroginástica A"></div>
+      <div class="field"><label>Projeto</label><select name="projeto"><option>PACE</option><option>PAFI</option></select></div>
+      <div class="field"><label>Unidade</label><select name="unidade"><option>Lapa</option><option>Ilha</option></select></div>
+      <div class="field full"><label>Dias da semana *</label><div class="dias" id="tDias"></div></div>
+      <div class="field"><label>Início</label><input type="time" name="inicio"></div>
+      <div class="field"><label>Fim</label><input type="time" name="fim"></div>
+      <div class="field full"><label>Professor(a)</label><input name="professor"></div>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button type="button" class="btn danger" id="tExcluir">Excluir</button>
+      <div style="display:flex;gap:8px"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Salvar</button></div>
+    </div>
+  </form>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const hoje = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const fmtData = iso => iso ? iso.split("-").reverse().join("/") : "";
+const idade = iso => { if(!iso) return null; const b=new Date(iso+"T12:00"), n=new Date(); let a=n.getFullYear()-b.getFullYear(); const m=n.getMonth()-b.getMonth(); if(m<0||(m===0&&n.getDate()<b.getDate())) a--; return isNaN(a)?null:a; };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+const iniciais = n => (n||"?").trim().split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0].toUpperCase()).join("") || "?";
+const blobUrl = id => id ? (String(id).startsWith("data:") ? id : "/api/arquivos/" + encodeURIComponent(id)) : "";
+
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),Math.max(2600,String(msg).length*55)); }
+function confirmar(txt){ return new Promise(res=>{ $("#confTxt").textContent=txt; const ov=$("#ovConf"); ov.classList.add("on");
+  const done=v=>{ov.classList.remove("on"); $("#confYes").onclick=$("#confNo").onclick=null; res(v);};
+  $("#confYes").onclick=()=>done(true); $("#confNo").onclick=()=>done(false); }); }
+
+/* ---------------- Store: API do servidor (Railway / PostgreSQL) ---------------- */
+async function api(metodo, url, corpo, extra={}){
+  const op={method:metodo, credentials:"same-origin", headers:{...(extra.headers||{})}};
+  if(corpo!==undefined){
+    if(corpo instanceof Blob){ op.body=corpo; }
+    else { op.body=JSON.stringify(corpo); op.headers["Content-Type"]="application/json"; }
+  }
+  const r=await fetch(url, op);
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(r.status===401 && !extra.semLogin){ AUTH.logado=false; avaliarAcesso(); }
+  if(!r.ok) throw {code:r.status, message:(j&&j.erro)||("Erro "+r.status)};
+  return j;
+}
+const Store = {
+  mode:"api", _subs:{}, _timers:{},
+  async init(){},
+  _assinar(chave, url, cb, err, ms){
+    let vivo=true;
+    const tick=async()=>{ if(!vivo) return; if(!AUTH.logado||!S.papel) return;
+      try{ const l=await api("GET", url); if(vivo) cb(l, {fromCache:false}); }catch(e){ if(err&&e.code!==401) err(e); } };
+    this._subs[chave]=tick; tick();
+    const t=setInterval(()=>{ if(!document.hidden) tick(); }, ms||30000);
+    return ()=>{ vivo=false; clearInterval(t); delete this._subs[chave]; };
+  },
+  atualizar(chave){ Object.keys(this._subs).forEach(k=>{ if(!chave||k===chave||k.startsWith(chave+":")) this._subs[k](); }); },
+  subscribeAlunos(cb, err){ return this._assinar("alunos", "/api/docs/alunos", cb, err, 60000); },
+  async saveAluno(id, data){ await api("PUT", "/api/docs/alunos/"+encodeURIComponent(id), data); this.atualizar("alunos"); },
+  async deleteAluno(id){ await api("DELETE", "/api/docs/alunos/"+encodeURIComponent(id)); this.atualizar("alunos"); },
+  subscribeFreq(data, cb, err){ return this._assinar("frequencia:"+data, "/api/docs/frequencia?data="+data, cb, err, 20000); },
+  async saveFreq(id, data){ await api("PUT", "/api/docs/frequencia/"+encodeURIComponent(id), data); },
+  async deleteFreq(id){ await api("DELETE", "/api/docs/frequencia/"+encodeURIComponent(id)); },
+  async freqRange(ini, fim){ return await api("GET", `/api/docs/frequencia?de=${ini}&ate=${fim}`); },
+  sub(col, cb, err){ return this._assinar(col, "/api/docs/"+col, cb, err, 60000); },
+  async put(col,id,data){ await api("PUT", `/api/docs/${col}/${encodeURIComponent(id)}`, data); this.atualizar(col); },
+  async del(col,id){ await api("DELETE", `/api/docs/${col}/${encodeURIComponent(id)}`); this.atualizar(col); },
+  async upload(file){
+    const r=await api("POST", "/api/arquivos", file, {headers:{"Content-Type":file.type||"application/pdf","X-Nome-Arquivo":encodeURIComponent(file.name||"arquivo")}});
+    return r.id;
+  }
+};
+
+/* ---------------- Estado ---------------- */
+const S = { alunos:[], freqDia:{}, tab:"chamada", editId:null, edit:null, unsubFreq:null, turmas:{}, acesso:[], regras:{}, papel:null, email:null };
+
+function filtrados(soAtivos){
+  const p=$("#fProjeto").value, u=$("#fUnidade").value, t=$("#fTurma").value;
+  return S.alunos.filter(a => (!soAtivos || a.ativo!==false) && (!p||a.projeto===p) && (!u||a.unidade===u) && (!t||(a.turmaId||"")===t))
+    .sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","pt-BR"));
+}
+
+function statusParq(a){
+  const s=a.parqStatus||"pendente";
+  if(s==="apto") return `<span class="tag ok">PAR-Q+ apto</span>`;
+  if(s==="liberacao") return `<span class="tag warn">PAR-Q+: liberação médica</span>`;
+  return `<span class="tag bad">PAR-Q+ pendente</span>`;
+}
+function statusAtest(a){
+  if(!a.atestadoValidade && !a.atestadoArquivo){
+    return a.parqStatus==="liberacao" ? `<span class="tag bad">Sem atestado</span>` : "";
+  }
+  if(!a.atestadoValidade) return `<span class="tag">Atestado anexado</span>`;
+  const h=hoje(); const dias=Math.round((new Date(a.atestadoValidade+"T12:00")-new Date(h+"T12:00"))/864e5);
+  if(dias<0) return `<span class="tag bad">Atestado vencido</span>`;
+  if(dias<=30) return `<span class="tag warn">Atestado vence ${fmtData(a.atestadoValidade)}</span>`;
+  return `<span class="tag ok">Atestado até ${fmtData(a.atestadoValidade)}</span>`;
+}
+function avatar(a){ return a.foto ? `<div class="av"><img src="${esc(blobUrl(a.foto))}" alt="" onerror="this.remove()"></div>` : `<div class="av">${esc(iniciais(a.nome))}</div>`; }
+
+/* ---------------- Render: chamada ---------------- */
+function renderChamada(){
+  const dataSel=$("#dataAula").value;
+  let lista = filtrados(true); const box=$("#listaChamada");
+  if($("#soAula").checked) lista=lista.filter(a=>temAula(a,dataSel)===true);
+  infoDia(dataSel);
+  let p=0,f=0,j=0;
+  lista.forEach(a=>{ const r=S.freqDia[a.id]; if(r){ if(r.status==="P")p++; else if(r.status==="F")f++; else if(r.status==="J")j++; } });
+  $("#sT").textContent=lista.length;
+  { const g=k=>lista.filter(a=>`${a.projeto}|${a.unidade}`===k).length;
+    const pSel=$("#fProjeto").value, projs=pSel?[pSel]:["PACE","PAFI"];
+    $("#sGrupos").innerHTML=projs.flatMap(p=>["Lapa","Ilha"].map(u=>`<div style="text-align:center;min-width:52px"><b style="font-size:16px;display:block">${g(p+"|"+u)}</b><span style="font-size:10px">${p} ${u}</span></div>`)).join(""); } $("#sP").textContent=p; $("#sF").textContent=f; $("#sJ").textContent=j;
+  if(!lista.length){
+    box.innerHTML = `<div class="empty"><b>Nenhum aluno ativo neste filtro</b>Cadastre ou importe os alunos na aba <b>Alunos</b>.</div>`;
+    return;
+  }
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.just : null;
+  box.innerHTML = lista.map(a=>{
+    const r=S.freqDia[a.id]||{}; const st=r.status||"";
+    const id_=idade(a.nascimento);
+    return `<div class="row" data-id="${esc(a.id)}">
+      <div class="row-top">${avatar(a)}
+        <div class="who"><div class="n">${esc(a.nome)}</div>
+          <div class="m">${a.matricula?"Mat. "+esc(a.matricula)+" · ":""}${id_!==null?id_+" anos · ":""}${esc(a.unidade||"")}${turmaTxt(a)?" · "+esc(turmaTxt(a)):""}</div>
+          <div class="tags"><span class="tag ${a.projeto==="PAFI"?"pafi":"pace"}">${esc(a.projeto||"")}</span>${r.origem==="catraca"&&st==="P"?`<span class="tag cat" title="Presença registrada pela catraca (Pacto)">🚪 catraca${r.portaria?" "+esc(r.portaria):""}</span>`:""}${r.origem==="automatica"&&st==="F"?`<span class="tag auto" title="Lançada automaticamente: não passou na catraca até as 22h">⏰ falta automática</span>`:""}${temAula(a,dataSel)===false?`<span class="tag sem">sem aula neste dia</span>`:""}${statusParq(a)}${statusAtest(a)}</div>
+        </div>
+        <div class="pfj">
+          <button class="P ${st==="P"?"on":""}" data-st="P" title="Presente">P</button>
+          <button class="F ${st==="F"?"on":""}" data-st="F" title="Falta">F</button>
+          <button class="J ${st==="J"?"on":""}" data-st="J" title="Falta justificada">J</button>
+        </div>
+      </div>
+      ${st==="J"?`<div class="just"><input data-just="${esc(a.id)}" placeholder="Justificativa (ex.: consulta médica, atestado…)" value="${esc(r.justificativa||"")}"><button class="btn" data-savejust="${esc(a.id)}">Salvar</button></div>`:""}
+    </div>`;
+  }).join("");
+  if(focused){ const el=box.querySelector(`[data-just="${CSS.escape(focused)}"]`); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length);} }
+}
+
+async function marcar(alunoId, status){
+  const data=$("#dataAula").value; if(!data) return toast("Escolha a data da aula.");
+  const a=S.alunos.find(x=>x.id===alunoId); if(!a) return;
+  const id=`${data}_${alunoId}`; const atual=S.freqDia[alunoId];
+  try{
+    if(atual && atual.status===status){ delete S.freqDia[alunoId]; renderChamada(); await Store.deleteFreq(id); return; }
+    const reg={ data, alunoId, nome:a.nome, projeto:a.projeto||"", unidade:a.unidade||"", turma:turmaTxt(a), turmaId:a.turmaId||"", status, origem:"manual",
+      justificativa: status==="J" ? (atual&&atual.justificativa||"") : "", atualizadoEm:new Date().toISOString() };
+    S.freqDia[alunoId]=reg; renderChamada();
+    await Store.saveFreq(id, reg);
+  }catch(e){ toast("Não foi possível salvar: "+(e.message||e.code||"erro")); }
+}
+async function salvarJust(alunoId){
+  const data=$("#dataAula").value; const inp=document.querySelector(`[data-just="${CSS.escape(alunoId)}"]`);
+  const r=S.freqDia[alunoId]; if(!r||!inp) return;
+  const txt=inp.value.trim(); if(txt===(r.justificativa||"")) return;
+  const reg={...r, justificativa:txt, atualizadoEm:new Date().toISOString()};
+  S.freqDia[alunoId]=reg;
+  try{ await Store.saveFreq(`${data}_${alunoId}`, reg); toast("Justificativa salva."); }catch(e){ toast("Erro ao salvar justificativa."); }
+}
+
+$("#listaChamada").addEventListener("click", e=>{
+  const b=e.target.closest("[data-st]"); if(b){ marcar(b.closest(".row").dataset.id, b.dataset.st); return; }
+  const s=e.target.closest("[data-savejust]"); if(s){ salvarJust(s.dataset.savejust); }
+});
+$("#listaChamada").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.dataset.just){ e.preventDefault(); salvarJust(e.target.dataset.just); e.target.blur(); } });
+$("#listaChamada").addEventListener("focusout", e=>{ if(e.target.dataset && e.target.dataset.just) salvarJust(e.target.dataset.just); });
+
+$("#todosP").addEventListener("click", async ()=>{
+  const lista=filtrados(true).filter(a=>!S.freqDia[a.id]);
+  if(!lista.length) return toast("Todos já têm registro nesta data.");
+  if(!await confirmar(`Marcar ${lista.length} aluno(s) sem registro como presentes?`)) return;
+  for(const a of lista){ await marcar(a.id,"P"); }
+  toast("Presenças registradas.");
+});
+
+function assinarFreq(){
+  if(S.unsubFreq){ S.unsubFreq(); S.unsubFreq=null; }
+  S.freqDia={}; renderChamada();
+  const data=$("#dataAula").value; if(!data) return;
+  S.unsubFreq = Store.subscribeFreq(data, regs=>{
+    const m={}; regs.forEach(r=>{ if(r.alunoId) m[r.alunoId]=r; }); S.freqDia=m;
+    const ae=document.activeElement; if(ae && ae.dataset && ae.dataset.just) return; // não atrapalhar digitação
+    renderChamada();
+  }, e=>toast("Falha ao carregar a chamada."));
+}
+$("#dataAula").addEventListener("change", assinarFreq);
+
+/* ---------------- Render: alunos ---------------- */
+function renderAlunos(){
+  const q=$("#busca").value.trim().toLowerCase();
+  const lista=filtrados(false).filter(a=>!q || (a.nome||"").toLowerCase().includes(q) || String(a.matricula||"").includes(q));
+  const box=$("#listaAlunos");
+  if(!S.alunos.length){
+    box.innerHTML=`<div class="empty"><b>Nenhum aluno cadastrado ainda</b>Toque em <b>+ Novo aluno</b> ou importe a lista exportada do Pacto (CSV).</div>`; return;
+  }
+  if(!lista.length){ box.innerHTML=`<div class="empty">Nenhum aluno encontrado.</div>`; return; }
+  box.innerHTML=lista.map(a=>{ const i=idade(a.nascimento); return `<div class="row" data-edit="${esc(a.id)}" style="cursor:pointer">
+    <div class="row-top">${avatar(a)}<div class="who"><div class="n">${esc(a.nome)}${a.ativo===false?' <span class="tag">inativo</span>':""}</div>
+    <div class="m">${a.matricula?"Mat. "+esc(a.matricula)+" · ":""}${i!==null?i+" anos · ":""}${esc(a.unidade||"")}${turmaTxt(a)?" · "+esc(turmaTxt(a)):""}${a.telefone?" · "+esc(a.telefone):""}</div>
+    <div class="tags"><span class="tag ${a.projeto==="PAFI"?"pafi":"pace"}">${esc(a.projeto||"")}</span>${statusParq(a)}${statusAtest(a)}</div></div>
+    <span style="color:var(--muted);font-size:20px">›</span></div></div>`; }).join("");
+}
+$("#busca").addEventListener("input", renderAlunos);
+$("#listaAlunos").addEventListener("click", e=>{ const r=e.target.closest("[data-edit]"); if(r) abrirAluno(r.dataset.edit); });
+
+/* ---------------- Modal aluno ---------------- */
+const F = $("#formAluno");
+const CAMPOS=["nome","matricula","nascimento","projeto","unidade","turmaId","sexo","cpf","telefone","email","endereco","emergenciaNome","emergenciaTel","parqStatus","parqData","atestadoEmissao","atestadoValidade","atestadoMedico","obs"];
+function abrirAluno(id){
+  const a = id ? S.alunos.find(x=>x.id===id) : null;
+  S.editId = id || null;
+  S.edit = a ? {...a} : { projeto:$("#fProjeto").value||"PACE", unidade:$("#fUnidade").value||"Lapa", parqStatus:"pendente", ativo:true };
+  $("#mTitulo").textContent = a ? "Ficha do aluno" : "Novo aluno";
+  preencherSelTurma(F.elements.turmaId, S.edit.turmaId);
+  CAMPOS.forEach(c=>{ const el=F.elements[c]; if(el) el.value = S.edit[c] ?? (el.tagName==="SELECT" ? el.options[0].value : ""); });
+  F.elements.ativo.checked = S.edit.ativo!==false;
+  $("#btnExcluir").classList.toggle("hide", !a || !ehGestor());
+  pintarFoto(); pintarDocs();
+  $("#ovAluno").classList.add("on"); $("#ovAluno .sheet").scrollTop=0;
+}
+function pintarFoto(){ const box=$("#mFoto"); box.innerHTML = S.edit.foto ? `<img src="${esc(blobUrl(S.edit.foto))}" alt="">` : esc(iniciais(F.elements.nome.value||S.edit.nome)); }
+function pintarDocs(){
+  const d=(key,nomeKey,alvo)=>{ const v=S.edit[key];
+    $(alvo).innerHTML = v ? `📎 <a href="${esc(blobUrl(v))}" target="_blank" rel="noopener">${esc(S.edit[nomeKey]||"Ver arquivo")}</a> <button type="button" class="btn" style="min-height:0;padding:4px 10px" data-rm="${key}">Remover</button>` : `<span class="note">Nenhum arquivo anexado.</span>`; };
+  d("parqArquivo","parqNome","#parqDoc"); d("atestadoArquivo","atestadoNome","#atestDoc");
+}
+$("#ovAluno").addEventListener("click", e=>{
+  if(e.target.dataset.rm){ const k=e.target.dataset.rm; S.edit[k]=""; S.edit[k==="parqArquivo"?"parqNome":"atestadoNome"]=""; pintarDocs(); }
+});
+async function enviar(input, cb){
+  const file=input.files[0]; input.value=""; if(!file) return;
+  const lbl=input.parentElement; const old=lbl.firstChild.textContent; lbl.firstChild.textContent="Enviando…";
+  try{ await cb(file); }catch(e){ toast(e.message||"Falha no envio do arquivo."); }
+  finally{ lbl.firstChild.textContent=old; }
+}
+$("#inFoto").addEventListener("change", e=>enviar(e.target, async f=>{ const r=await reduzirImagem(f); S.edit.foto=await Store.upload(r); pintarFoto(); }));
+$("#inParq").addEventListener("change", e=>enviar(e.target, async f=>{ const ff=f.type.startsWith("image/")?await reduzirImagem(f,1600):f; S.edit.parqArquivo=await Store.upload(ff); S.edit.parqNome=f.name; if(!F.elements.parqData.value) F.elements.parqData.value=hoje(); pintarDocs(); }));
+$("#inAtest").addEventListener("change", e=>enviar(e.target, async f=>{ const ff=f.type.startsWith("image/")?await reduzirImagem(f,1600):f; S.edit.atestadoArquivo=await Store.upload(ff); S.edit.atestadoNome=f.name; pintarDocs(); }));
+F.elements.nome.addEventListener("input", ()=>{ if(!S.edit.foto) pintarFoto(); });
+
+F.addEventListener("submit", async e=>{
+  e.preventDefault();
+  const d={...S.edit}; delete d.id;
+  CAMPOS.forEach(c=>{ const el=F.elements[c]; if(el) d[c]=el.value.trim(); });
+  d.ativo=F.elements.ativo.checked;
+  d.turma = d.turmaId && S.turmas[d.turmaId] ? S.turmas[d.turmaId].nome : "";
+  if(!d.nome) return toast("Informe o nome.");
+  if(d.matricula){ const dup=S.alunos.find(x=>x.matricula===d.matricula && x.id!==S.editId); if(dup) return toast("Já existe aluno com essa matrícula."); }
+  d.atualizadoEm=new Date().toISOString(); if(!d.criadoEm) d.criadoEm=d.atualizadoEm;
+  const id=S.editId||uid();
+  $("#btnSalvar").disabled=true;
+  try{ await Store.saveAluno(id,d); $("#ovAluno").classList.remove("on"); toast("Aluno salvo."); }
+  catch(err){ toast("Erro ao salvar: "+(err.message||err.code||"")); }
+  finally{ $("#btnSalvar").disabled=false; }
+});
+$("#btnExcluir").addEventListener("click", async ()=>{
+  if(!S.editId) return;
+  if(!await confirmar(`Excluir ${S.edit.nome}? O histórico de frequência é mantido.`)) return;
+  try{ await Store.deleteAluno(S.editId); $("#ovAluno").classList.remove("on"); toast("Aluno excluído."); }catch(e){ toast("Erro ao excluir."); }
+});
+$$("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest(".ov").classList.remove("on")));
+$$(".ov").forEach(o=>o.addEventListener("click",e=>{ if(e.target===o && o.id!=="ovConf") o.classList.remove("on"); }));
+$("#btnNovo").addEventListener("click",()=>abrirAluno(null));
+
+/* ---------------- Importação CSV ---------------- */
+function normData(v){ v=(v||"").trim(); let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`; m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[0]:""; }
+function parseCsv(txt){
+  const linhas=txt.replace(/\r/g,"").split("\n").filter(l=>l.trim()); if(linhas.length<2) return [];
+  const sep = (linhas[0].split(";").length>=linhas[0].split(",").length) ? ";" : ",";
+  const split = l => { const out=[]; let cur="", q=false; for(const ch of l){ if(ch==='"'){q=!q;continue;} if(ch===sep&&!q){out.push(cur);cur="";} else cur+=ch; } out.push(cur); return out.map(s=>s.trim()); };
+  const norm = s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");
+  const head=split(linhas[0]).map(norm);
+  const idx = k => head.findIndex(h=>h.startsWith(k));
+  const map={matricula:idx("matric"), nome:idx("nome"), projeto:idx("projeto")>=0?idx("projeto"):idx("plano"), unidade:idx("unidade"),
+    nascimento:idx("nasc")>=0?idx("nasc"):idx("datanasc"), telefone:idx("tel")>=0?idx("tel"):idx("celular"), email:idx("email"), turma:idx("turma")};
+  if(map.nome<0) return null;
+  return linhas.slice(1).map(l=>{ const c=split(l); const g=k=>map[k]>=0?(c[map[k]]||""):"";
+    const pj=g("projeto").toUpperCase(); const un=g("unidade").toLowerCase();
+    return { matricula:g("matricula"), nome:g("nome"), projeto: pj.includes("PAFI")?"PAFI":"PACE",
+      unidade: un.includes("ilha")?"Ilha":"Lapa", nascimento:normData(g("nascimento")), telefone:g("telefone"), email:g("email"), turma:g("turma") };
+  }).filter(r=>r.nome);
+}
+function prevImport(){ const r=parseCsv($("#txtCsv").value); $("#impPrev").textContent = r===null ? "Não encontrei a coluna 'nome' no cabeçalho." : r.length ? `${r.length} aluno(s) prontos para importar.` : ""; }
+$("#btnImport").addEventListener("click",()=>{ $("#ovImport").classList.add("on"); prevImport(); });
+$("#txtCsv").addEventListener("input", prevImport);
+$("#inCsv").addEventListener("change", async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  const buf=await f.arrayBuffer(); let t; try{ t=new TextDecoder("utf-8",{fatal:true}).decode(buf); }catch(_){ t=new TextDecoder("windows-1252").decode(buf); }
+  $("#txtCsv").value=t; prevImport(); });
+$("#btnDoImport").addEventListener("click", async ()=>{
+  const rows=parseCsv($("#txtCsv").value); if(!rows||!rows.length) return toast("Nada para importar.");
+  const btn=$("#btnDoImport"); btn.disabled=true; let n=0;
+  try{
+    for(const r of rows){
+      const ex = r.matricula ? S.alunos.find(a=>a.matricula===r.matricula) : null;
+      const base = ex ? {...ex} : { parqStatus:"pendente", ativo:true, criadoEm:new Date().toISOString() };
+      delete base.id;
+      Object.entries(r).forEach(([k,v])=>{ if(v) base[k]=v; });
+      base.atualizadoEm=new Date().toISOString();
+      await Store.saveAluno(ex?ex.id:uid(), base); n++; btn.textContent=`Importando ${n}/${rows.length}…`;
+      if(n%40===0) await new Promise(r=>setTimeout(r,1500));
+    }
+    toast(`${n} aluno(s) importados.`); $("#ovImport").classList.remove("on"); $("#txtCsv").value="";
+  }catch(e){ toast(`Parou em ${n}: `+(e.message||e.code||"erro")); }
+  finally{ btn.disabled=false; btn.textContent="Importar"; }
+});
+
+/* ---------------- Relatório ---------------- */
+let relCsv="", relData=null;
+async function renderRelatorio(){
+  const porDia=$("#perRel").value==="dia";
+  const dia=$("#diaRel").value;
+  const mes=porDia ? (dia||"").slice(0,7) : $("#mesRel").value; if(!mes || (porDia && !dia)) return;
+  const [y,m]=mes.split("-").map(Number);
+  const ini=porDia?dia:`${mes}-01`, fim=porDia?dia:`${mes}-${pad(new Date(y,m,0).getDate())}`;
+  const vazio=porDia?"Sem registros neste dia.":"Sem registros neste mês.";
+  $("#tbRel").innerHTML=`<tr><td colspan="5" class="c" style="color:var(--muted)">Carregando…</td></tr>`;
+  let regs=[]; try{ regs=await Store.freqRange(ini,fim); }catch(e){ $("#tbRel").innerHTML=`<tr><td colspan="5" class="c">Não foi possível carregar.</td></tr>`; return; }
+  const p=$("#fProjeto").value,u=$("#fUnidade").value,t=$("#fTurma").value;
+  regs=regs.filter(r=>(!p||r.projeto===p)&&(!u||r.unidade===u)&&(!t||(r.turmaId||(S.alunos.find(a=>a.id===r.alunoId)||{}).turmaId)===t));
+  const por={}; const datas=new Set();
+  regs.forEach(r=>{ datas.add(r.data); const k=r.alunoId; const al=S.alunos.find(a=>a.id===k)||{};
+    por[k]=por[k]||{nome:al.nome||r.nome||"(excluído)",matricula:al.matricula||"",projeto:r.projeto||al.projeto||"",unidade:r.unidade||al.unidade||"",P:0,F:0,J:0,dias:{},just:[]};
+    por[k][r.status]=(por[k][r.status]||0)+1; por[k].dias[r.data]=r.status;
+    if(r.status==="J") por[k].just.push({data:r.data, txt:r.justificativa||""}); });
+  const linhas=Object.values(por).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  let tp=0,tf=0,tj=0; linhas.forEach(l=>{tp+=l.P;tf+=l.F;tj+=l.J;});
+  relData={mes, dia:porDia?dia:"", linhas, datas:[...datas].sort(), tp, tf, tj, filtros:{p,u,t:t&&S.turmas[t]?S.turmas[t].nome:""}};
+  $("#rAulas").textContent=datas.size; $("#rP").textContent=tp; $("#rF").textContent=tf; $("#rJ").textContent=tj;
+  if(!linhas.length){ $("#tbRel").innerHTML=`<tr><td colspan="5" class="c" style="color:var(--muted)">${vazio}</td></tr>`; relCsv=""; return; }
+  relCsv="Aluno;Presenças;Faltas;Justificadas;% Frequência\n";
+  $("#tbRel").innerHTML=linhas.map(l=>{ const tot=l.P+l.F+l.J; const pc=tot?Math.round(l.P/tot*100):0;
+    relCsv+=`${l.nome};${l.P};${l.F};${l.J};${pc}%\n`;
+    const cor=pc>=75?"var(--p)":pc>=50?"var(--j)":"var(--f)";
+    return `<tr><td>${esc(l.nome)}</td><td class="c">${l.P}</td><td class="c">${l.F}</td><td class="c">${l.J}</td><td class="c pct" style="color:${cor}">${pc}%</td></tr>`; }).join("");
+}
+$("#mesRel").addEventListener("change", renderRelatorio);
+$("#diaRel").addEventListener("change", renderRelatorio);
+$("#perRel").addEventListener("change", ()=>{
+  const d=$("#perRel").value==="dia";
+  $("#boxMesRel").classList.toggle("hide",d); $("#boxDiaRel").classList.toggle("hide",!d);
+  if(d && !$("#diaRel").value) $("#diaRel").value=hoje();
+  renderRelatorio();
+});
+$("#copiarRel").addEventListener("click", async ()=>{ if(!relCsv) return toast("Nada para copiar.");
+  try{ await navigator.clipboard.writeText(relCsv); toast("Tabela copiada — cole no Excel ou Google Planilhas."); }catch(e){ toast("Não foi possível copiar neste dispositivo."); } });
+
+/* ---------------- PDF / impressão ---------------- */
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function carregarScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Não foi possível carregar o gerador de PDF.")); document.head.appendChild(s); }); }
+async function jsPdfPronto(){
+  if(!(window.jspdf && window.jspdf.jsPDF)) await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const tmp=new window.jspdf.jsPDF(); if(typeof tmp.autoTable!=="function") await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+  return window.jspdf.jsPDF;
+}
+let _logo=null;
+async function logoDataUrl(){ if(_logo!==null) return _logo; try{ const b=await (await fetch("logo.png")).blob(); _logo=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(b); }); }catch(e){ _logo=""; } return _logo; }
+async function gerarPdf(){
+  if(!relData || !relData.linhas.length) throw new Error(relData&&relData.dia?"Sem registros neste dia para gerar o PDF.":"Sem registros neste mês para gerar o PDF.");
+  const jsPDF=await jsPdfPronto();
+  const {mes,linhas,datas,tp,tf,tj,filtros}=relData;
+  const [y,m]=mes.split("-").map(Number); const tituloMes=relData.dia?`dia ${fmtData(relData.dia)}`:`${MESES[m-1]} de ${y}`;
+  const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+  const VERM=[200,16,46]; const LOGO=await logoDataUrl();
+  const cab=()=>{ doc.setFillColor(...VERM); doc.rect(0,0,W,18,"F");
+    if(LOGO){ try{ doc.setFillColor(255,255,255); doc.roundedRect(7,1.5,15,15,2,2,"F"); doc.addImage(LOGO,"PNG",10.2,2.2,9.6,13.6); }catch(e){} }
+    doc.setTextColor(255);
+    doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.text("ACM Rio  |  Relatório de Frequência - PACE & PAFI",LOGO?26:10,11.5);
+    doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text(tituloMes.charAt(0).toUpperCase()+tituloMes.slice(1),W-10,11.5,{align:"right"}); doc.setTextColor(30); };
+  const rod=()=>{ const n=doc.internal.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
+    const d=new Date(); doc.text(`Gerado em ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`,10,H-6);
+    doc.text(`Página ${i} de ${n}`,W-10,H-6,{align:"right"}); } };
+  cab();
+  doc.setFontSize(10);
+  const filtroTxt=`Projeto: ${filtros.p||"Todos"}   Unidade: ${filtros.u||"Todas"}   Turma: ${filtros.t||"Todas"}`;
+  doc.text(filtroTxt,10,26);
+  const tot=tp+tf+tj, pcG=tot?Math.round(tp/tot*100):0;
+  doc.setFont("helvetica","bold");
+  doc.text(`Aulas registradas: ${datas.length}    Presenças: ${tp}    Faltas: ${tf}    Justificadas: ${tj}    Frequência geral: ${pcG}%`,10,32);
+  doc.setFont("helvetica","normal");
+  const corPct=pc=>pc>=75?[31,157,85]:pc>=50?[217,139,0]:[214,69,69];
+  doc.autoTable({ startY:37, margin:{left:10,right:10,top:24},
+    head:[["#","Aluno","Matrícula","Projeto","Unidade","Presenças","Faltas","Justif.","% Freq."]],
+    body:linhas.map((l,i)=>{ const t=l.P+l.F+l.J; return [i+1,l.nome,l.matricula,l.projeto,l.unidade,l.P,l.F,l.J,(t?Math.round(l.P/t*100):0)+"%"]; }),
+    styles:{fontSize:9,cellPadding:2}, headStyles:{fillColor:VERM}, alternateRowStyles:{fillColor:[247,248,250]},
+    columnStyles:{0:{halign:"center",cellWidth:10},5:{halign:"center"},6:{halign:"center"},7:{halign:"center"},8:{halign:"center",fontStyle:"bold"}},
+    didParseCell:d=>{ if(d.section==="body"&&d.column.index===8){ d.cell.styles.textColor=corPct(parseInt(d.cell.raw)); } },
+    didDrawPage:()=>cab() });
+  // Grade diária
+  if(datas.length){
+    doc.addPage(); cab(); doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text("Frequência por dia",10,27); doc.setFont("helvetica","normal");
+    const dd=datas.map(d=>d.slice(8,10)+"/"+d.slice(5,7));
+    doc.autoTable({ startY:31, margin:{left:10,right:10,top:24},
+      head:[["Aluno",...dd]], body:linhas.map(l=>[l.nome,...datas.map(d=>l.dias[d]||"-")]),
+      styles:{fontSize:datas.length>16?7:8,cellPadding:1.5,halign:"center"}, headStyles:{fillColor:VERM},
+      columnStyles:{0:{halign:"left",cellWidth:60}},
+      didParseCell:x=>{ if(x.section==="body"&&x.column.index>0){ const v=x.cell.raw; x.cell.styles.fontStyle="bold";
+        x.cell.styles.textColor = v==="P"?[31,157,85]:v==="F"?[214,69,69]:v==="J"?[217,139,0]:[170,170,170]; } },
+      didDrawPage:()=>cab() });
+    doc.setFontSize(8); doc.setTextColor(100);
+    doc.text("P = presente   F = falta   J = falta justificada   - = sem registro",10,doc.lastAutoTable.finalY+5); doc.setTextColor(30);
+  }
+  // Justificativas
+  const js=[]; linhas.forEach(l=>l.just.forEach(j=>js.push([l.nome,fmtData(j.data),j.txt||"(sem descrição)"])));
+  if(js.length){
+    doc.addPage(); cab(); doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text("Faltas justificadas",10,27); doc.setFont("helvetica","normal");
+    doc.autoTable({ startY:31, margin:{left:10,right:10,top:24}, head:[["Aluno","Data","Justificativa"]], body:js,
+      styles:{fontSize:9,cellPadding:2}, headStyles:{fillColor:VERM}, columnStyles:{0:{cellWidth:70},1:{cellWidth:25,halign:"center"}},
+      didDrawPage:()=>cab() });
+  }
+  // Assinatura
+  let yA=doc.lastAutoTable.finalY+22; if(yA>H-20){ doc.addPage(); cab(); yA=50; }
+  doc.setDrawColor(120); doc.line(W/2-50,yA,W/2+50,yA); doc.setFontSize(9); doc.text("Professor(a) / Coordenação",W/2,yA+5,{align:"center"});
+  rod();
+  const nome=`frequencia-${(filtros.p||"pace-pafi").toLowerCase()}${filtros.u?"-"+filtros.u.toLowerCase():""}-${relData.dia||mes}.pdf`;
+  return {blob:doc.output("blob"), nome};
+}
+async function salvarPdf(btn, modoImpressao){
+  const txt=btn.textContent; btn.disabled=true; btn.textContent="Gerando PDF…";
+  try{
+    const {blob,nome}=await gerarPdf();
+    const url=URL.createObjectURL(blob);
+    if(modoImpressao){
+      const w=window.open(url, "_blank");
+      toast(w ? "PDF aberto: use Imprimir (Ctrl+P) no leitor de PDF." : "Permita pop-ups para abrir o PDF de impressão.");
+    } else {
+      const a=document.createElement("a"); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+      toast("PDF exportado.");
+    }
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+  }catch(e){ toast(e.message||"Erro ao gerar o PDF."); }
+  finally{ btn.disabled=false; btn.textContent=txt; }
+}
+$("#pdfRel").addEventListener("click", e=>salvarPdf(e.currentTarget,false));
+$("#printRel").addEventListener("click", e=>salvarPdf(e.currentTarget,true));
+
+/* ---------------- Filtros / abas ---------------- */
+function atualizarTurmas(){
+  const sel=$("#fTurma"), atual=sel.value;
+  const lista=Object.entries(S.turmas).sort((a,b)=>(a[1].nome||"").localeCompare(b[1].nome||"","pt-BR"));
+  sel.innerHTML=`<option value="">Todas</option>`+lista.map(([id,t])=>`<option value="${esc(id)}" ${id===atual?"selected":""}>${esc(t.nome)}</option>`).join("");
+}
+function renderAtual(){ if(S.tab==="chamada") renderChamada(); else if(S.tab==="alunos") renderAlunos(); else if(S.tab==="turmas") renderTurmas(); else if(S.tab==="equipe") renderEquipe(); else renderRelatorio(); }
+["#fProjeto","#fUnidade","#fTurma"].forEach(s=>$(s).addEventListener("change",()=>{ try{localStorage.setItem("freq-filtros",JSON.stringify({p:$("#fProjeto").value,u:$("#fUnidade").value}));}catch(e){} renderAtual(); }));
+function irPara(tab){
+  if(tab==="equipe" && !ehGestor()) tab="chamada";
+  S.tab=tab; $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  ["chamada","alunos","turmas","relatorio","equipe"].forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==tab));
+  renderAtual();
+}
+$$("nav button").forEach(b=>b.addEventListener("click",()=>{ irPara(b.dataset.tab); if(location.hash!=="#"+b.dataset.tab) history.replaceState(null,"","#"+b.dataset.tab); }));
+window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(["chamada","alunos","turmas","relatorio","equipe"].includes(h)) irPara(h); });
+
+/* ---------------- Catraca (Pacto) ----------------
+   As entradas da catraca são enviadas ao servidor pela rotina automática do Claude
+   (conector Pacto Soluções). O navegador só mostra o que já foi importado. */
+async function importarCatraca(){ toast("As presenças da catraca são importadas automaticamente pela rotina (a cada hora e às 22h13)."); return null; }
+
+/* ---------------- Turmas e horários ---------------- */
+const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+function diaSemana(iso){ return new Date(iso+"T12:00").getDay(); }
+function turmaLabel(t){ if(!t) return ""; const d=(t.dias||[]).slice().sort().map(x=>DIAS[x]).join("/"); return `${t.nome}${d?" · "+d:""}${t.inicio?" "+t.inicio+(t.fim?"–"+t.fim:""):""}`; }
+function turmaTxt(a){ const t=a&&a.turmaId?S.turmas[a.turmaId]:null; return t?turmaLabel(t):((a&&a.turma)||""); }
+function temAula(a, iso){ const t=a&&a.turmaId?S.turmas[a.turmaId]:null; if(!t||!iso) return null; return (t.dias||[]).includes(diaSemana(iso)); }
+function infoDia(iso){ const el=$("#infoDia"); if(!el) return; if(!iso){ el.textContent=""; return; }
+  const n=Object.values(S.turmas).filter(t=>(t.dias||[]).includes(diaSemana(iso))).length;
+  el.textContent=`${DIAS[diaSemana(iso)]}, ${fmtData(iso)} · ${n} turma(s) com aula neste dia. Quem tem aula e não passar na catraca até as 22h recebe falta automática (pode ser justificada depois).`; }
+function preencherSelTurma(sel, atual){
+  const lista=Object.entries(S.turmas).sort((a,b)=>(a[1].nome||"").localeCompare(b[1].nome||"","pt-BR"));
+  sel.innerHTML=`<option value="">Sem turma</option>`+lista.map(([id,t])=>`<option value="${esc(id)}">${esc(turmaLabel(t))} (${esc(t.projeto||"")} ${esc(t.unidade||"")})</option>`).join("");
+  sel.value = atual && S.turmas[atual] ? atual : "";
+}
+function renderTurmas(){
+  const box=$("#listaTurmas"); const p=$("#fProjeto").value,u=$("#fUnidade").value;
+  $("#chkSemTurma").checked=S.regras.faltaSemTurma!==false;
+  const lista=Object.entries(S.turmas).filter(([,t])=>(!p||t.projeto===p)&&(!u||t.unidade===u)).sort((a,b)=>(a[1].nome||"").localeCompare(b[1].nome||"","pt-BR"));
+  const semTurma=S.alunos.filter(a=>a.ativo!==false&&(!p||a.projeto===p)&&(!u||a.unidade===u)&&!(a.turmaId&&S.turmas[a.turmaId])).length;
+  let html = semTurma?`<div class="banner">${semTurma} aluno(s) ativo(s) sem turma neste filtro. Enquanto não tiverem turma, eles recebem falta de segunda a sábado se não passarem na catraca.</div>`:"";
+  if(!lista.length) html+=`<div class="empty"><b>Nenhuma turma cadastrada</b>${ehGestor()?"Toque em <b>+ Nova turma</b> para criar a primeira.":"Peça a um supervisor para cadastrar as turmas."}</div>`;
+  html+=lista.map(([id,t])=>{ const n=S.alunos.filter(a=>a.turmaId===id&&a.ativo!==false).length;
+    return `<div class="row" data-turma="${esc(id)}" style="${ehGestor()?"cursor:pointer":""}"><div class="row-top"><div class="who">
+      <div class="n">${esc(t.nome)}</div>
+      <div class="m">${esc((t.dias||[]).slice().sort().map(x=>DIAS[x]).join(", "))}${t.inicio?" · "+esc(t.inicio)+(t.fim?"–"+esc(t.fim):""):""}${t.professor?" · Prof. "+esc(t.professor):""}</div>
+      <div class="tags"><span class="tag ${t.projeto==="PAFI"?"pafi":"pace"}">${esc(t.projeto||"")}</span><span class="tag">${esc(t.unidade||"")}</span><span class="tag">${n} aluno(s)</span></div>
+    </div>${ehGestor()?'<span style="color:var(--muted);font-size:20px">›</span>':""}</div></div>`; }).join("");
+  box.innerHTML=html;
+}
+const FT=$("#formTurma"); let turmaEdit=null;
+$("#tDias").innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}"> ${DIAS[d]}</label>`).join("");
+function abrirTurma(id){
+  if(!ehGestor()) return;
+  const t=id?S.turmas[id]:null; turmaEdit=id||null;
+  $("#tTitulo").textContent=t?"Editar turma":"Nova turma";
+  FT.elements.nome.value=t?(t.nome||""):"";
+  FT.elements.projeto.value=t?(t.projeto||"PACE"):($("#fProjeto").value||"PACE");
+  FT.elements.unidade.value=t?(t.unidade||"Lapa"):($("#fUnidade").value||"Lapa");
+  FT.elements.inicio.value=t?(t.inicio||""):""; FT.elements.fim.value=t?(t.fim||""):""; FT.elements.professor.value=t?(t.professor||""):"";
+  $$("#tDias input").forEach(c=>{ c.checked=!!t&&(t.dias||[]).includes(+c.value); });
+  $("#tExcluir").classList.toggle("hide",!t);
+  $("#ovTurma").classList.add("on");
+}
+$("#btnNovaTurma").addEventListener("click",()=>abrirTurma(null));
+$("#listaTurmas").addEventListener("click",e=>{ const r=e.target.closest("[data-turma]"); if(r) abrirTurma(r.dataset.turma); });
+FT.addEventListener("submit", async e=>{
+  e.preventDefault();
+  if(!ehGestor()) return;
+  const dias=$$("#tDias input").filter(c=>c.checked).map(c=>+c.value);
+  const d={nome:FT.elements.nome.value.trim(), projeto:FT.elements.projeto.value, unidade:FT.elements.unidade.value, dias,
+    inicio:FT.elements.inicio.value, fim:FT.elements.fim.value, professor:FT.elements.professor.value.trim(), atualizadoEm:new Date().toISOString()};
+  if(!d.nome) return toast("Informe o nome da turma.");
+  if(!dias.length) return toast("Marque pelo menos um dia da semana.");
+  const id=turmaEdit||("t-"+uid().replace(/[^a-z0-9]/gi,"").slice(0,10));
+  try{ await Store.put("turmas",id,d); $("#ovTurma").classList.remove("on"); toast("Turma salva."); }
+  catch(err){ toast("Erro ao salvar a turma: "+(err.message||err.code||"")); }
+});
+$("#tExcluir").addEventListener("click", async ()=>{
+  if(!turmaEdit||!ehGestor()) return; const n=S.alunos.filter(a=>a.turmaId===turmaEdit).length;
+  if(!await confirmar(`Excluir a turma ${S.turmas[turmaEdit].nome}?${n?` ${n} aluno(s) ficarão sem turma.`:""}`)) return;
+  try{ await Store.del("turmas",turmaEdit); $("#ovTurma").classList.remove("on"); toast("Turma excluída."); }catch(e){ toast("Erro ao excluir."); }
+});
+$("#chkSemTurma").addEventListener("change", async e=>{
+  if(!ehGestor()){ e.target.checked=S.regras.faltaSemTurma!==false; return; }
+  try{ await Store.put("config","regras",{...S.regras, faltaSemTurma:e.target.checked, atualizadoEm:new Date().toISOString()}); toast("Regra salva."); }
+  catch(err){ toast("Erro ao salvar a regra."); }
+});
+
+/* ---------------- Fechar o dia: falta automática (22h) ---------------- */
+async function fecharDia(){
+  if(!ehGestor()) return toast("Somente administradores e supervisores podem fechar o dia.");
+  const data=$("#dataAula").value; if(!data) return toast("Escolha a data.");
+  const h=hoje(); if(data>h) return toast("Não é possível fechar um dia futuro.");
+  if(data===h && new Date().getHours()<22 && !await confirmar("Ainda não são 22h. Quem ainda vai passar na catraca receberá falta (a catraca troca por presença depois). Lançar mesmo assim?")) return;
+  if(!await confirmar(`Fechar ${fmtData(data)}: lançar falta para quem não tem presença (alunos com turma nos dias da turma; alunos sem turma de segunda a sábado)?`)) return;
+  const btn=$("#btnFechar"), txt=btn.textContent; btn.disabled=true; btn.textContent="Lançando faltas…";
+  try{
+    const r=await api("POST","/api/fechar-dia",{data});
+    Store.atualizar("frequencia:"+data);
+    toast(`${r.faltasLancadas} falta(s) lançada(s).${r.semTurmaPulados?` ${r.semTurmaPulados} aluno(s) sem turma ficaram sem falta.`:""}`);
+  }catch(e){ toast("Erro ao fechar o dia: "+(e.message||e.code||"")); }
+  finally{ btn.disabled=false; btn.textContent=txt; }
+}
+$("#btnFechar").addEventListener("click", fecharDia);
+
+/* ---------------- Login (Google @acmrio.org.br) e perfis de acesso ---------------- */
+let FIXOS={};
+const PAPEL_TXT={admin:"Administrador",supervisor:"Supervisor",equipe:"Equipe Social"};
+const AUTH={me:null, logado:false, pronto:false, cfg:null};
+const normEmail=s=>String(s||"").trim().toLowerCase();
+const idAcesso=e=>normEmail(e).replace(/[^a-z0-9_.~:@+-]/g,"_");
+function stripId(o){ const c={...o}; delete c.id; delete c._em; return c; }
+function ehGestor(){ return S.papel==="admin"||S.papel==="supervisor"; }
+function aplicarPapel(){
+  document.body.dataset.papel=S.papel||"";
+  $$(".so-gestor").forEach(el=>el.classList.toggle("hide",!ehGestor()));
+  $$(".so-admin").forEach(el=>el.classList.toggle("hide",S.papel!=="admin"));
+  $("#navEquipe").classList.toggle("hide",!ehGestor());
+  $("#uPapel").textContent=PAPEL_TXT[S.papel]||"";
+  $("#uEmail").textContent=S.email||"";
+  $$("#eqPapel option").forEach(o=>{ o.disabled = S.papel!=="admin" && o.value!=="equipe"; });
+  if(S.papel!=="admin") $("#eqPapel").value="equipe";
+  if(!ehGestor() && S.tab==="equipe") irPara("chamada");
+}
+function gate(html){ $("#gateBody").innerHTML=html; $("#gate").classList.remove("hide"); }
+function botaoGoogle(){
+  const el=$("#gBtn"); if(!el) return;
+  if(!AUTH.cfg || !AUTH.cfg.googleClientId){ el.innerHTML=`<div class="banner">Login Google ainda não configurado no servidor (variável GOOGLE_CLIENT_ID).</div>`; return; }
+  if(!(window.google && google.accounts && google.accounts.id)){ setTimeout(botaoGoogle, 300); return; }
+  google.accounts.id.initialize({client_id:AUTH.cfg.googleClientId, hd:AUTH.cfg.dominio, ux_mode:"popup", auto_select:false,
+    callback: async r=>{ try{ await api("POST","/api/login",{credential:r.credential},{semLogin:true}); await carregarSessao(); }
+      catch(e){ gate(`<div class="banner" style="background:var(--f-soft);color:var(--f)">${esc(e.message||"Falha no login.")}</div><div id="gBtn"></div>`); botaoGoogle(); } } });
+  google.accounts.id.renderButton(el,{theme:"outline",size:"large",text:"signin_with",locale:"pt-BR",shape:"pill"});
+}
+let iniciouDados=false;
+async function carregarSessao(){
+  try{ AUTH.me=await api("GET","/api/me",undefined,{semLogin:true}); AUTH.logado=true; }
+  catch(e){ AUTH.me=null; AUTH.logado=false; }
+  AUTH.pronto=true;
+  if(AUTH.me){ S.email=normEmail(AUTH.me.email); S.papel=AUTH.me.papel||null; FIXOS=AUTH.me.fixos||{}; }
+  avaliarAcesso();
+  if(AUTH.logado && S.papel && !iniciouDados){ iniciouDados=true; iniciarDados(); }
+}
+function avaliarAcesso(){
+  if(!AUTH.pronto) return;
+  if(!AUTH.logado){
+    return gate(`<p class="note" style="font-size:13px">Entre com a sua conta Google <b>@${esc((AUTH.cfg&&AUTH.cfg.dominio)||"acmrio.org.br")}</b>.</p><div id="gBtn"></div>`), botaoGoogle();
+  }
+  const me=AUTH.me||{};
+  const conta=`<div class="acc"><img src="${esc(me.foto||"icon-192.png")}" alt="" referrerpolicy="no-referrer"><div><b>${esc(me.nome||"Sua conta")}</b><div class="note" style="margin:0">${esc(me.email||"")}</div></div></div>`;
+  if(!S.papel){
+    const sair=`<button class="btn ghost" id="gSair" type="button">Entrar com outra conta</button>`;
+    if(me.pedido==="pendente") return gate(conta+`<div class="banner">Pedido de acesso enviado. Aguarde a autorização de um administrador ou supervisor.</div>`+sair);
+    return gate(conta+`<p class="note" style="font-size:13px">Este e-mail ainda não tem acesso ao sistema.</p><button class="btn pri" id="gPedir" type="button">Solicitar acesso</button>`+sair);
+  }
+  aplicarPapel();
+  $("#gate").classList.add("hide");
+}
+$("#gateBody").addEventListener("click", async e=>{
+  if(e.target.id==="gPedir"){
+    e.target.disabled=true;
+    try{ await api("POST","/api/pedir-acesso",{}); toast("Pedido enviado."); await carregarSessao(); }
+    catch(err){ e.target.disabled=false; toast(err.message||"Não foi possível enviar o pedido."); }
+  }
+  if(e.target.id==="gSair") sair();
+});
+async function sair(){
+  try{ await api("POST","/api/logout",{},{semLogin:true}); }catch(_){}
+  try{ google.accounts.id.disableAutoSelect(); }catch(_){}
+  AUTH.logado=false; AUTH.me=null; S.papel=null; S.email=null; avaliarAcesso();
+}
+$("#btnSair").addEventListener("click", sair);
+
+function msgAcesso(x){
+  const nome=String(x.nome||"").trim().split(/\s+/)[0]||"";
+  return `Olá${nome?" "+nome:""}! Seu acesso ao sistema de Frequência PACE & PAFI (ACM Rio) foi autorizado com o perfil ${PAPEL_TXT[x.papel]||x.papel}.\n\n`+
+    `Acesse pelo link: ${LINK_APP}\n\n`+
+    `Entre com a sua conta Google (${x.email}). No celular ou no computador, você pode instalar o app pelo botão "Instalar app".`;
+}
+function mostrarAutorizado(x){
+  const msg=msgAcesso(x);
+  $("#autMsg").value=msg;
+  $("#autEmail").href="mailto:"+encodeURIComponent(x.email)+"?subject="+encodeURIComponent("Acesso ao sistema de Frequência PACE & PAFI")+"&body="+encodeURIComponent(msg);
+  $("#autZap").href="https://wa.me/?text="+encodeURIComponent(msg);
+  $("#ovAutorizado").classList.add("on");
+}
+$("#autCopiar").addEventListener("click", async ()=>{
+  try{ await navigator.clipboard.writeText($("#autMsg").value); toast("Mensagem copiada."); }
+  catch(e){ $("#autMsg").select(); toast("Selecione e copie a mensagem."); }
+});
+$("#eqCopiarLink").addEventListener("click", async ()=>{
+  try{ await navigator.clipboard.writeText(LINK_APP); toast("Link copiado."); }
+  catch(e){ $("#eqLink").select(); toast(LINK_APP); }
+});
+function renderEquipe(){
+  if(!ehGestor()) return;
+  $("#eqLink").value=LINK_APP;
+  const pend=S.acesso.filter(x=>x.status==="pendente");
+  $("#eqPendentes").innerHTML = pend.length ? `<div class="sec"><h3>Pedidos de acesso (${pend.length})</h3><div class="list">${pend.map(x=>`<div class="row" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px">
+     <div class="who"><div class="n">${esc(x.nome||x.email)}</div><div class="m">${esc(x.email)} · pedido em ${esc(fmtData(String(x.em||"").slice(0,10)))}</div></div>
+     <div style="display:flex;gap:6px"><button class="btn pri" data-aprovar="${esc(x.id)}">Autorizar</button><button class="btn" data-recusar="${esc(x.id)}">Recusar</button></div></div>`).join("")}</div></div>` : "";
+  const fixos=Object.entries(FIXOS).map(([email,papel])=>({email,papel,fixo:true,status:"ativo"}));
+  const outros=S.acesso.filter(x=>x.status==="ativo" && !FIXOS[normEmail(x.email)]);
+  const ordem={admin:0,supervisor:1,equipe:2};
+  const todos=[...fixos,...outros].sort((a,b)=>(ordem[a.papel]??3)-(ordem[b.papel]??3)||String(a.email).localeCompare(String(b.email)));
+  $("#eqLista").innerHTML=`<h3 style="font-size:14px;margin:4px 0">Pessoas com acesso (${todos.length})</h3>`+todos.map(x=>{
+    const podeMexer = !x.fixo && (S.papel==="admin" || x.papel==="equipe");
+    return `<div class="row" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px">
+      <div class="who"><div class="n">${esc(x.nome||x.email)}</div><div class="m">${esc(x.email)}${x.autorizadoPor?" · autorizado por "+esc(x.autorizadoPor):""}</div>
+      <div class="tags"><span class="tag ${x.papel==="admin"?"bad":x.papel==="supervisor"?"warn":"ok"}">${esc(PAPEL_TXT[x.papel]||x.papel)}</span>${x.fixo?'<span class="tag">fixo</span>':""}</div></div>
+      ${podeMexer?`<button class="btn danger" data-remover="${esc(x.id)}">Remover</button>`:""}</div>`; }).join("");
+}
+$("#eqAdd").addEventListener("click", async ()=>{
+  if(!ehGestor()) return;
+  const email=normEmail($("#eqEmail").value), nome=$("#eqNome").value.trim(); let papel=$("#eqPapel").value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("Informe um e-mail válido.");
+  if(FIXOS[email]) return toast("Esse e-mail já tem acesso fixo no sistema.");
+  if(S.papel!=="admin") papel="equipe";
+  try{ await Store.put("acesso", idAcesso(email), {email, nome, papel, status:"ativo", autorizadoPor:S.email||"", em:new Date().toISOString()});
+    $("#eqEmail").value=""; $("#eqNome").value=""; toast(`${email} autorizado como ${PAPEL_TXT[papel]}.`); mostrarAutorizado({email, nome, papel}); }
+  catch(e){ toast("Erro ao autorizar."); }
+});
+$("#tab-equipe").addEventListener("click", async e=>{
+  if(!ehGestor()) return;
+  const ap=e.target.dataset.aprovar, rc=e.target.dataset.recusar, rm=e.target.dataset.remover;
+  if(ap){ const x=S.acesso.find(y=>y.id===ap); if(!x) return;
+    try{ await Store.put("acesso", ap, {...stripId(x), papel:"equipe", status:"ativo", autorizadoPor:S.email||"", em:new Date().toISOString()}); toast("Acesso autorizado como Equipe Social."); mostrarAutorizado({...x, papel:"equipe"}); }
+    catch(_){ toast("Erro ao autorizar."); } }
+  if(rc||rm){ const id=rc||rm; const x=S.acesso.find(y=>y.id===id); if(!x) return;
+    if(rm && S.papel!=="admin" && x.papel!=="equipe") return toast("Somente o administrador pode remover supervisores e administradores.");
+    if(!await confirmar(rc?`Recusar o pedido de ${x.email}?`:`Remover o acesso de ${x.email}?`)) return;
+    try{ await Store.del("acesso", id); toast(rc?"Pedido recusado.":"Acesso removido."); }catch(_){ toast("Erro ao remover."); } }
+});
+
+/* ---------------- Situação da automação da catraca ---------------- */
+async function carregarLogAuto(){
+  const el=$("#autoCat");
+  try{
+    const l=await api("GET","/api/automacao/log");
+    const cat=l.find(x=>x.tipo==="catraca"), fec=l.find(x=>x.tipo==="fechar-dia");
+    const quando=x=>{ const d=new Date(x.em); return `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    if(el) el.textContent = cat ? `🚪 Catraca importada automaticamente · última às ${quando(cat)} (${fmtData(cat.resumo.data)}: ${cat.resumo.presencasNovas} presença(s) nova(s))` : "🚪 As presenças da catraca chegam pela rotina automática (a cada hora e às 22h13).";
+    const lg=$("#logAuto");
+    if(lg) lg.innerHTML = l.length ? l.slice(0,12).map(x=>{ const r=x.resumo||{};
+      return `<div>• ${esc(quando(x))} — ${x.tipo==="catraca"?`catraca ${esc(fmtData(r.data))}: ${r.lidas} entradas lidas, ${r.presencasNovas} presença(s) nova(s)${r.naoCadastrados&&r.naoCadastrados.length?`, ${r.naoCadastrados.length} PACE/PAFI não cadastrado(s)`:""}`:`fechamento ${esc(fmtData(r.data))}: ${r.faltasLancadas} falta(s)`}</div>`; }).join("")
+      : "Nenhuma execução registrada ainda.";
+  }catch(e){ if(el && ehGestor()) el.textContent="🚪 As presenças da catraca chegam pela rotina automática (a cada hora e às 22h13)."; }
+}
+setInterval(()=>{ if(AUTH.logado&&S.papel&&!document.hidden) carregarLogAuto(); }, 5*60*1000);
+const _renderEquipeOrig = renderEquipe;
+renderEquipe = function(){ _renderEquipeOrig(); carregarLogAuto(); };
+
+/* ---------------- Importar backup do app antigo ---------------- */
+$("#inBackup").addEventListener("change", async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  const msg=$("#backupMsg"); msg.textContent="Lendo o arquivo…";
+  try{
+    const json=JSON.parse(await f.text());
+    if(!json.colecoes) throw new Error("Este arquivo não é um backup do app de frequência.");
+    const n=Object.fromEntries(Object.entries(json.colecoes).map(([k,v])=>[k,(v||[]).length]));
+    if(!await confirmar(`Importar ${n.alunos||0} aluno(s), ${n.frequencia||0} registro(s) de frequência, ${n.turmas||0} turma(s), ${n.acesso||0} acesso(s) e ${(json.arquivos||[]).length} arquivo(s)?`)){ msg.textContent=""; return; }
+    msg.textContent="Importando… (pode levar um minuto)";
+    const r=await api("POST","/api/importar",json);
+    msg.textContent=`Importado: ${r.alunos} alunos, ${r.frequencia} registros de frequência, ${r.turmas} turmas, ${r.acesso} acessos, ${r.config} configurações e ${r.arquivos} arquivos.`;
+    Store.atualizar();
+  }catch(err){ msg.textContent="Erro: "+(err.message||err); }
+});
+
+/* ---------------- App instalável (PWA) ---------------- */
+const LINK_APP=location.origin;
+let instalarEvt=null;
+function atualizarBadge(){
+  if(!("setAppBadge" in navigator)) return;
+  const h=hoje();
+  const n=S.alunos.filter(a=>a.ativo!==false && ((a.parqStatus||"pendente")==="pendente" || (a.atestadoValidade && a.atestadoValidade<h))).length;
+  try{ n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); }catch(e){}
+}
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); instalarEvt=e; $("#btnInstalar").textContent="⬇ Instalar app"; $("#btnInstalar").classList.remove("hide"); });
+window.addEventListener("appinstalled", ()=>{ instalarEvt=null; $("#btnInstalar").classList.add("hide"); toast("App instalado."); });
+function iniciarDesktop(){
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if(standalone){ $("#btnInstalar").classList.add("hide"); return; }
+  $("#btnInstalar").textContent="⬇ Instalar app"; $("#btnInstalar").classList.remove("hide");
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+$("#btnInstalar").addEventListener("click", async ()=>{
+  if(instalarEvt){ instalarEvt.prompt(); try{ await instalarEvt.userChoice; }catch(e){} instalarEvt=null; return; }
+  $("#ovInstalar").classList.add("on");
+});
+$("#copiarLink").addEventListener("click", async ()=>{
+  try{ await navigator.clipboard.writeText(LINK_APP); toast("Link copiado — envie para o celular."); }
+  catch(e){ toast(LINK_APP); }
+});
+
+/* ---------------- Início ---------------- */
+$("#dataAula").value=hoje(); $("#mesRel").value=hoje().slice(0,7);
+try{ const f=JSON.parse(localStorage.getItem("freq-filtros")||"{}"); if(f.p) $("#fProjeto").value=f.p; if(f.u) $("#fUnidade").value=f.u; }catch(e){}
+const h0=location.hash.slice(1); if(["chamada","alunos","turmas","relatorio"].includes(h0)) irPara(h0); else renderChamada();
+
+function iniciarDados(){
+  const setConn=(ok,txt)=>{ $("#conn").classList.toggle("ok",ok); $("#connTxt").textContent=txt; };
+  setConn(false,"Carregando dados…");
+  Store.sub("acesso", l=>{ S.acesso=l; if(S.tab==="equipe") renderEquipe(); });
+  Store.sub("turmas", l=>{ const m={}; l.forEach(t=>{ m[t.id]=stripId(t); }); S.turmas=m; atualizarTurmas(); renderAtual(); });
+  Store.sub("config", l=>{ const r=l.find(x=>x.id==="regras"); S.regras=r?stripId(r):{}; if(S.tab==="turmas") renderTurmas(); });
+  Store.subscribeAlunos(lista=>{
+    setConn(true,`ACM Rio · ${lista.length} aluno(s) · dados salvos na nuvem`);
+    S.alunos=lista; atualizarTurmas(); atualizarBadge();
+    const ae=document.activeElement; if(S.tab==="chamada" && ae && ae.dataset && ae.dataset.just) return;
+    renderAtual();
+  }, e=>setConn(false,"Erro ao carregar alunos: "+(e.message||"")));
+  assinarFreq();
+  carregarLogAuto();
+}
+
+(async ()=>{
+  try{ AUTH.cfg=await api("GET","/api/config",undefined,{semLogin:true}); }catch(e){ AUTH.cfg={}; }
+  iniciarDesktop();
+  await carregarSessao();
+})();
+})();
+</script>
+</body>
+</html>

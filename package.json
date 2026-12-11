@@ -1,0 +1,21 @@
+{
+  "name": "frequencia-pace-pafi",
+  "version": "1.0.0",
+  "description": "Controle de frequência dos projetos sociais PACE e PAFI – ACM Rio",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check lib/regras.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "google-auth-library": "^9.15.1",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}
