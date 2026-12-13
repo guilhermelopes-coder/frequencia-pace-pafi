@@ -1,5 +1,7 @@
 # Frequência PACE & PAFI – ACM Rio
 
+**Endereço:** https://frequencia-app-production.up.railway.app
+
 Controle de frequência dos projetos sociais **PACE** e **PAFI** (unidades Lapa e Ilha): ficha do aluno com foto, PAR-Q+ e atestado, chamada com presença/falta/justificativa, turmas e horários, relatório mensal ou diário em PDF, perfis de acesso e importação automática da catraca do Pacto.
 
 ## Como funciona
@@ -45,7 +47,7 @@ Veja `.env.example`. No Railway: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `SES
 ### Criar o GOOGLE_CLIENT_ID
 
 1. <https://console.cloud.google.com/apis/credentials> (projeto da ACM) → **Criar credenciais → ID do cliente OAuth**.
-2. Tipo **Aplicativo da Web**. Em **Origens JavaScript autorizadas**, coloque o endereço do app (ex.: `https://frequencia-pace-pafi-production.up.railway.app`).
+2. Tipo **Aplicativo da Web**. Em **Origens JavaScript autorizadas**, coloque o endereço do app (ex.: `https://frequencia-app-production.up.railway.app`).
 3. Na tela de consentimento, escolha **Interno** (só contas @acmrio.org.br).
 4. Copie o *ID do cliente* para a variável `GOOGLE_CLIENT_ID` no Railway.
 
