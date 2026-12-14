@@ -128,11 +128,31 @@ td.c,th.c{text-align:center}
 .tag.auto{background:#fde2e2;color:#a61b1b}
 .tag.sem{background:#eef1f4;color:#667085}
 #gBtn{display:flex;justify-content:center;margin:14px 0 4px;min-height:44px}
+.hbtns{display:flex;gap:6px;align-items:center}
+.inst[aria-pressed="true"]{background:#fff;color:var(--brand)}
+/* Modo daltonismo: paleta Okabe-Ito (azul, laranja-avermelhado, roxo) + símbolos, para a cor não ser o único sinal */
+body.daltonico{--p:#0072B2;--p-soft:#dcebf6;--f:#D55E00;--f-soft:#fbe5d8;--j:#AA4499;--j-soft:#f6e3f2}
+body.daltonico .pfj button.P::before{content:"✓"}
+body.daltonico .pfj button.F::before{content:"✗"}
+body.daltonico .pfj button.J::before{content:"!"}
+body.daltonico .pfj button::before{font-size:12px;margin-right:2px}
+body.daltonico .pfj button{width:52px}
+body.daltonico .pfj button.F.on{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 4px,transparent 4px 8px)}
+body.daltonico .pfj button.J.on{background-image:radial-gradient(rgba(255,255,255,.3) 1.2px,transparent 1.4px);background-size:6px 6px}
+body.daltonico .tag.ok::before{content:"✓ "}
+body.daltonico .tag.bad::before{content:"✗ "}
+body.daltonico .tag.warn::before{content:"! "}
+body.daltonico .tag.pafi{background:#fff2cc;color:#6b4e00}
+body.daltonico .stat.p span::before{content:"✓ "}
+body.daltonico .stat.f span::before{content:"✗ "}
+body.daltonico .stat.j span::before{content:"! "}
+.pct-ico{font-size:11px;margin-left:3px}
+.resumo td,.resumo th{white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
-  <div class="hrow"><h1 style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="ACM" class="hlogo">Frequência · PACE &amp; PAFI</h1><button class="inst hide" id="btnInstalar" type="button">⬇ Instalar app</button></div>
+  <div class="hrow"><h1 style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="ACM" class="hlogo">Frequência · PACE &amp; PAFI</h1><div class="hbtns"><button class="inst" id="btnDalt" type="button" aria-pressed="false" title="Cores e símbolos para pessoas com daltonismo">👁 Daltonismo</button><button class="inst hide" id="btnInstalar" type="button">⬇ Instalar app</button></div></div>
   <div class="sub"><span class="dot" id="conn"></span><span id="connTxt">Conectando…</span><span class="uchip"><b id="uPapel"></b><span id="uEmail"></span><button id="btnSair" type="button">Sair</button></span></div>
   <nav>
     <button data-tab="chamada" class="on">Chamada</button>
@@ -187,6 +207,7 @@ td.c,th.c{text-align:center}
     <div class="bar">
       <div class="field" style="flex:3 1 220px"><label>Buscar</label><input id="busca" placeholder="Nome ou matrícula"></div>
       <div class="field so-gestor" style="justify-content:flex-end"><button class="btn ghost" id="btnImport">Importar lista (CSV)</button></div>
+      <div class="field so-gestor" style="justify-content:flex-end"><button class="btn ghost" id="btnFotos" type="button">📷 Importar fotos em lote</button></div>
     </div>
     <div class="list" id="listaAlunos"></div>
     <button class="btn pri fab so-gestor" id="btnNovo">+ Novo aluno</button>
@@ -195,6 +216,7 @@ td.c,th.c{text-align:center}
   <!-- RELATÓRIO -->
   <section id="tab-relatorio" class="hide">
     <div class="bar">
+      <div class="field"><label>Formato</label><select id="fmtRel"><option value="completo">Completo</option><option value="simples">Simplificado</option></select></div>
       <div class="field"><label>Período</label><select id="perRel"><option value="mes">Por mês</option><option value="dia">Por dia</option></select></div>
       <div class="field" id="boxMesRel"><label>Mês</label><input type="month" id="mesRel"></div>
       <div class="field hide" id="boxDiaRel"><label>Dia</label><input type="date" id="diaRel"></div>
@@ -210,8 +232,12 @@ td.c,th.c{text-align:center}
       <div class="stat f"><b id="rF">0</b><span>Faltas</span></div>
       <div class="stat j"><b id="rJ">0</b><span>Justif.</span></div>
     </div>
+    <div class="tbl-wrap hide" id="boxResumo" style="margin-bottom:12px"><table class="resumo">
+      <thead><tr><th>Projeto · Unidade</th><th class="c">Alunos</th><th class="c">P</th><th class="c">F</th><th class="c">J</th><th class="c">% Freq.</th></tr></thead>
+      <tbody id="tbResumo"></tbody>
+    </table></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Aluno</th><th class="c">P</th><th class="c">F</th><th class="c">J</th><th class="c">% Freq.</th></tr></thead>
+      <thead id="thRel"><tr><th>Aluno</th><th class="c">P</th><th class="c">F</th><th class="c">J</th><th class="c">% Freq.</th></tr></thead>
       <tbody id="tbRel"></tbody>
     </table></div>
     <p class="note">Presenças marcadas com 🚪 vieram da catraca da portaria (Pacto), importadas pelo botão Importar catraca (e pela rotina da noite) pela matrícula do aluno. Marcações feitas pelo professor não são sobrescritas.</p>
@@ -350,6 +376,24 @@ td.c,th.c{text-align:center}
       <button type="button" class="btn pri" id="btnDoImport">Importar</button>
     </div>
   </div>
+</div></div>
+
+<!-- MODAL FOTOS EM LOTE -->
+<div class="ov" id="ovFotos"><div class="sheet" style="max-width:560px">
+  <h2>Importar fotos em lote</h2>
+  <p class="note" style="font-size:13px;margin-top:0">Escolha as fotos (JPG ou PNG) ou uma pasta inteira. Cada arquivo é ligado ao aluno pelo <b>nome do arquivo</b>:</p>
+  <ul class="note" style="font-size:13px;margin:4px 0 10px;padding-left:18px">
+    <li><b>Matrícula do Pacto</b> (ex.: <code>900105635.jpg</code>), ou</li>
+    <li><b>CPF</b> só com números (ex.: <code>25658174791.jpg</code>), ou</li>
+    <li><b>Nome completo</b> do aluno (ex.: <code>ADELIA BARBIERI ARAUJO.jpg</code>; acentos e maiúsculas não importam).</li>
+  </ul>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px"><input type="checkbox" id="fotosSobrescrever" style="width:auto;min-height:0"> Substituir quem já tem foto</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="btn pri filebtn">Escolher fotos<input type="file" accept="image/jpeg,image/png,image/webp" multiple id="inFotosLote"></span>
+    <span class="btn ghost filebtn">Escolher pasta<input type="file" accept="image/*" multiple webkitdirectory id="inFotosPasta"></span>
+  </div>
+  <div id="fotosMsg" class="note" style="font-size:13px;margin-top:10px"></div>
+  <div class="actions"><span></span><button type="button" class="btn" data-close>Fechar</button></div>
 </div></div>
 
 <!-- CONFIRM -->
@@ -494,6 +538,17 @@ const Store = {
     return r.id;
   }
 };
+
+async function reduzirImagem(file, max=520){
+  try{
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, max/Math.max(bmp.width,bmp.height));
+    const c = document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const blob = await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+    return blob ? new File([blob],"foto.jpg",{type:"image/jpeg"}) : file;
+  }catch(e){ return file; }
+}
 
 /* ---------------- Estado ---------------- */
 const S = { alunos:[], freqDia:{}, tab:"chamada", editId:null, edit:null, unsubFreq:null, turmas:{}, acesso:[], regras:{}, papel:null, email:null };
@@ -750,12 +805,35 @@ async function renderRelatorio(){
   relData={mes, dia:porDia?dia:"", linhas, datas:[...datas].sort(), tp, tf, tj, filtros:{p,u,t:t&&S.turmas[t]?S.turmas[t].nome:""}};
   $("#rAulas").textContent=datas.size; $("#rP").textContent=tp; $("#rF").textContent=tf; $("#rJ").textContent=tj;
   if(!linhas.length){ $("#tbRel").innerHTML=`<tr><td colspan="5" class="c" style="color:var(--muted)">${vazio}</td></tr>`; relCsv=""; return; }
-  relCsv="Aluno;Presenças;Faltas;Justificadas;% Frequência\n";
+  const simples=$("#fmtRel").value==="simples";
+  relData.simples=simples; relData.grupos=gruposRel(linhas);
+  pintarResumo(relData.grupos, simples);
+  $("#thRel").innerHTML = simples
+    ? `<tr><th>Aluno</th><th>Projeto · Unidade</th><th class="c">P</th><th class="c">Ausências</th><th class="c">% Freq.</th></tr>`
+    : `<tr><th>Aluno</th><th class="c">P</th><th class="c">F</th><th class="c">J</th><th class="c">% Freq.</th></tr>`;
+  relCsv = simples ? "Aluno;Projeto;Unidade;Presenças;Ausências;% Frequência\n" : "Aluno;Presenças;Faltas;Justificadas;% Frequência\n";
   $("#tbRel").innerHTML=linhas.map(l=>{ const tot=l.P+l.F+l.J; const pc=tot?Math.round(l.P/tot*100):0;
-    relCsv+=`${l.nome};${l.P};${l.F};${l.J};${pc}%\n`;
-    const cor=pc>=75?"var(--p)":pc>=50?"var(--j)":"var(--f)";
-    return `<tr><td>${esc(l.nome)}</td><td class="c">${l.P}</td><td class="c">${l.F}</td><td class="c">${l.J}</td><td class="c pct" style="color:${cor}">${pc}%</td></tr>`; }).join("");
+    relCsv += simples ? `${l.nome};${l.projeto};${l.unidade};${l.P};${l.F+l.J};${pc}%\n` : `${l.nome};${l.P};${l.F};${l.J};${pc}%\n`;
+    return simples
+      ? `<tr><td>${esc(l.nome)}</td><td>${esc(l.projeto)} · ${esc(l.unidade)}</td><td class="c">${l.P}</td><td class="c">${l.F+l.J}</td><td class="c">${pctHtml(pc)}</td></tr>`
+      : `<tr><td>${esc(l.nome)}</td><td class="c">${l.P}</td><td class="c">${l.F}</td><td class="c">${l.J}</td><td class="c">${pctHtml(pc)}</td></tr>`; }).join("");
 }
+function faixaPct(pc){ return pc>=75?"p":pc>=50?"j":"f"; }
+function pctHtml(pc){ const f=faixaPct(pc); const ico=document.body.classList.contains("daltonico")?`<span class="pct-ico">${f==="p"?"✓":f==="j"?"!":"✗"}</span>`:"";
+  return `<span class="pct" style="color:var(--${f})">${pc}%${ico}</span>`; }
+function gruposRel(linhas){
+  const g={};
+  linhas.forEach(l=>{ const k=`${l.projeto||"—"} · ${l.unidade||"—"}`; g[k]=g[k]||{nome:k,alunos:0,P:0,F:0,J:0}; g[k].alunos++; g[k].P+=l.P; g[k].F+=l.F; g[k].J+=l.J; });
+  const arr=Object.values(g).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  if(arr.length>1){ const t={nome:"Total",alunos:0,P:0,F:0,J:0,total:true}; arr.forEach(x=>{t.alunos+=x.alunos;t.P+=x.P;t.F+=x.F;t.J+=x.J;}); arr.push(t); }
+  return arr;
+}
+function pintarResumo(grupos, mostrar){
+  $("#boxResumo").classList.toggle("hide", !mostrar || !grupos.length);
+  $("#tbResumo").innerHTML = grupos.map(x=>{ const t=x.P+x.F+x.J, pc=t?Math.round(x.P/t*100):0;
+    return `<tr${x.total?' style="font-weight:700"':""}><td>${esc(x.nome)}</td><td class="c">${x.alunos}</td><td class="c">${x.P}</td><td class="c">${x.F}</td><td class="c">${x.J}</td><td class="c">${pctHtml(pc)}</td></tr>`; }).join("");
+}
+$("#fmtRel").addEventListener("change", renderRelatorio);
 $("#mesRel").addEventListener("change", renderRelatorio);
 $("#diaRel").addEventListener("change", renderRelatorio);
 $("#perRel").addEventListener("change", ()=>{
@@ -785,6 +863,8 @@ async function gerarPdf(){
   const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
   const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
   const VERM=[200,16,46]; const LOGO=await logoDataUrl();
+  const DALT=document.body.classList.contains("daltonico");
+  const COR = DALT ? {P:[0,114,178], F:[213,94,0], J:[170,68,153]} : {P:[31,157,85], F:[214,69,69], J:[217,139,0]};
   const cab=()=>{ doc.setFillColor(...VERM); doc.rect(0,0,W,18,"F");
     if(LOGO){ try{ doc.setFillColor(255,255,255); doc.roundedRect(7,1.5,15,15,2,2,"F"); doc.addImage(LOGO,"PNG",10.2,2.2,9.6,13.6); }catch(e){} }
     doc.setTextColor(255);
@@ -801,10 +881,35 @@ async function gerarPdf(){
   doc.setFont("helvetica","bold");
   doc.text(`Aulas registradas: ${datas.length}    Presenças: ${tp}    Faltas: ${tf}    Justificadas: ${tj}    Frequência geral: ${pcG}%`,10,32);
   doc.setFont("helvetica","normal");
-  const corPct=pc=>pc>=75?[31,157,85]:pc>=50?[217,139,0]:[214,69,69];
+  const corPct=pc=>pc>=75?COR.P:pc>=50?COR.J:COR.F;
+  const marca=pc=>DALT?(pc>=75?" (ok)":pc>=50?" (!)":" (x)"):"";
+  if(relData.simples){
+    // ---------- versão simplificada: resumo por projeto/unidade + uma linha por aluno ----------
+    const grupos=relData.grupos||[];
+    doc.autoTable({ startY:37, margin:{left:10,right:10,top:24},
+      head:[["Projeto · Unidade","Alunos","Presenças","Faltas","Justif.","% Freq."]],
+      body:grupos.map(x=>{ const t=x.P+x.F+x.J, pc=t?Math.round(x.P/t*100):0; return [x.nome,x.alunos,x.P,x.F,x.J,pc+"%"+marca(pc)]; }),
+      styles:{fontSize:10,cellPadding:2.2}, headStyles:{fillColor:VERM},
+      columnStyles:{1:{halign:"center"},2:{halign:"center"},3:{halign:"center"},4:{halign:"center"},5:{halign:"center",fontStyle:"bold"}},
+      didParseCell:d=>{ if(d.section==="body"){ if(d.row.index===grupos.length-1 && grupos.length>1) d.cell.styles.fontStyle="bold"; if(d.column.index===5) d.cell.styles.textColor=corPct(parseInt(d.cell.raw)); } },
+      didDrawPage:()=>cab() });
+    doc.autoTable({ startY:doc.lastAutoTable.finalY+6, margin:{left:10,right:10,top:24},
+      head:[["#","Aluno","Projeto","Unidade","Presenças","Ausências","% Freq."]],
+      body:linhas.map((l,i)=>{ const t=l.P+l.F+l.J, pc=t?Math.round(l.P/t*100):0; return [i+1,l.nome,l.projeto,l.unidade,l.P,l.F+l.J,pc+"%"+marca(pc)]; }),
+      styles:{fontSize:9,cellPadding:1.8}, headStyles:{fillColor:VERM}, alternateRowStyles:{fillColor:[247,248,250]},
+      columnStyles:{0:{halign:"center",cellWidth:10},4:{halign:"center"},5:{halign:"center"},6:{halign:"center",fontStyle:"bold"}},
+      didParseCell:d=>{ if(d.section==="body"&&d.column.index===6) d.cell.styles.textColor=corPct(parseInt(d.cell.raw)); },
+      didDrawPage:()=>cab() });
+    doc.setFontSize(8); doc.setTextColor(100);
+    doc.text("Ausências = faltas + faltas justificadas.   % de frequência = presenças ÷ aulas registradas do aluno.",10,doc.lastAutoTable.finalY+5); doc.setTextColor(30);
+    let yS=doc.lastAutoTable.finalY+22; if(yS>H-20){ doc.addPage(); cab(); yS=50; }
+    doc.setDrawColor(120); doc.line(W/2-50,yS,W/2+50,yS); doc.setFontSize(9); doc.text("Professor(a) / Coordenação",W/2,yS+5,{align:"center"});
+    rod();
+    return {blob:doc.output("blob"), nome:`frequencia-resumo-${(filtros.p||"pace-pafi").toLowerCase()}${filtros.u?"-"+filtros.u.toLowerCase():""}-${relData.dia||mes}.pdf`};
+  }
   doc.autoTable({ startY:37, margin:{left:10,right:10,top:24},
     head:[["#","Aluno","Matrícula","Projeto","Unidade","Presenças","Faltas","Justif.","% Freq."]],
-    body:linhas.map((l,i)=>{ const t=l.P+l.F+l.J; return [i+1,l.nome,l.matricula,l.projeto,l.unidade,l.P,l.F,l.J,(t?Math.round(l.P/t*100):0)+"%"]; }),
+    body:linhas.map((l,i)=>{ const t=l.P+l.F+l.J, pc=t?Math.round(l.P/t*100):0; return [i+1,l.nome,l.matricula,l.projeto,l.unidade,l.P,l.F,l.J,pc+"%"+marca(pc)]; }),
     styles:{fontSize:9,cellPadding:2}, headStyles:{fillColor:VERM}, alternateRowStyles:{fillColor:[247,248,250]},
     columnStyles:{0:{halign:"center",cellWidth:10},5:{halign:"center"},6:{halign:"center"},7:{halign:"center"},8:{halign:"center",fontStyle:"bold"}},
     didParseCell:d=>{ if(d.section==="body"&&d.column.index===8){ d.cell.styles.textColor=corPct(parseInt(d.cell.raw)); } },
@@ -818,7 +923,7 @@ async function gerarPdf(){
       styles:{fontSize:datas.length>16?7:8,cellPadding:1.5,halign:"center"}, headStyles:{fillColor:VERM},
       columnStyles:{0:{halign:"left",cellWidth:60}},
       didParseCell:x=>{ if(x.section==="body"&&x.column.index>0){ const v=x.cell.raw; x.cell.styles.fontStyle="bold";
-        x.cell.styles.textColor = v==="P"?[31,157,85]:v==="F"?[214,69,69]:v==="J"?[217,139,0]:[170,170,170]; } },
+        x.cell.styles.textColor = v==="P"?COR.P:v==="F"?COR.F:v==="J"?COR.J:[170,170,170]; } },
       didDrawPage:()=>cab() });
     doc.setFontSize(8); doc.setTextColor(100);
     doc.text("P = presente   F = falta   J = falta justificada   - = sem registro",10,doc.lastAutoTable.finalY+5); doc.setTextColor(30);
@@ -1092,6 +1197,60 @@ $("#tab-equipe").addEventListener("click", async e=>{
     if(!await confirmar(rc?`Recusar o pedido de ${x.email}?`:`Remover o acesso de ${x.email}?`)) return;
     try{ await Store.del("acesso", id); toast(rc?"Pedido recusado.":"Acesso removido."); }catch(_){ toast("Erro ao remover."); } }
 });
+
+/* ---------------- Fotos em lote ---------------- */
+const soDig = s => String(s||"").replace(/\D/g,"");
+const semZeros = s => soDig(s).replace(/^0+/,"");
+const nomeChave = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function acharAlunoPorArquivo(nomeArq){
+  const base=String(nomeArq).replace(/\.[^.]+$/,"").trim();
+  const dig=soDig(base);
+  if(dig && dig.length>=5 && dig.length===base.replace(/[\s.\-_]/g,"").length){
+    const m=semZeros(dig);
+    const porMat=S.alunos.filter(a=>semZeros(a.matricula)===m);
+    if(porMat.length===1) return porMat[0];
+    if(dig.length===11){ const porCpf=S.alunos.filter(a=>soDig(a.cpf)===dig); if(porCpf.length===1) return porCpf[0]; }
+    return null;
+  }
+  const k=nomeChave(base);
+  const porNome=S.alunos.filter(a=>nomeChave(a.nome)===k);
+  return porNome.length===1 ? porNome[0] : null;
+}
+async function importarFotos(files){
+  const msg=$("#fotosMsg"); const lista=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name));
+  if(!lista.length){ msg.textContent="Nenhuma imagem encontrada."; return; }
+  const sobrescrever=$("#fotosSobrescrever").checked;
+  let ok=0, pulados=0; const semAluno=[], erros=[];
+  for(let i=0;i<lista.length;i++){
+    const f=lista[i]; msg.textContent=`Enviando ${i+1} de ${lista.length}…`;
+    const a=acharAlunoPorArquivo(f.name);
+    if(!a){ semAluno.push(f.name); continue; }
+    if(a.foto && !sobrescrever){ pulados++; continue; }
+    try{
+      const r=await reduzirImagem(f);
+      const id=await Store.upload(new File([r], f.name.replace(/\.[^.]+$/,"")+".jpg", {type:r.type||"image/jpeg"}));
+      const d=stripId(a); d.foto=id; d.atualizadoEm=new Date().toISOString();
+      await api("PUT","/api/docs/alunos/"+encodeURIComponent(a.id), d);
+      a.foto=id; ok++;
+    }catch(e){ erros.push(`${f.name}: ${e.message||"erro"}`); }
+  }
+  Store.atualizar("alunos");
+  msg.innerHTML = `<b>${ok}</b> foto(s) importada(s).` + (pulados?` ${pulados} aluno(s) já tinham foto (marque "Substituir" para trocar).`:"")
+    + (semAluno.length?`<br><b>${semAluno.length}</b> arquivo(s) sem aluno correspondente: ${semAluno.slice(0,30).map(esc).join(", ")}${semAluno.length>30?"…":""}`:"")
+    + (erros.length?`<br>Erros: ${erros.slice(0,10).map(esc).join("; ")}`:"");
+}
+$("#btnFotos").addEventListener("click", ()=>{ $("#fotosMsg").textContent=""; $("#ovFotos").classList.add("on"); });
+["#inFotosLote","#inFotosPasta"].forEach(s=>$(s).addEventListener("change", async e=>{ const fs=e.target.files; const c=[...fs]; e.target.value=""; await importarFotos(c); }));
+
+/* ---------------- Modo daltonismo ---------------- */
+function aplicarDaltonismo(on){
+  document.body.classList.toggle("daltonico", on);
+  $("#btnDalt").setAttribute("aria-pressed", on?"true":"false");
+  $("#btnDalt").textContent = on ? "👁 Daltonismo: ligado" : "👁 Daltonismo";
+  try{ localStorage.setItem("freq-daltonico", on?"1":"0"); }catch(e){}
+}
+$("#btnDalt").addEventListener("click", ()=>{ aplicarDaltonismo(!document.body.classList.contains("daltonico")); renderAtual(); toast(document.body.classList.contains("daltonico")?"Modo daltonismo ligado: cores azul/laranja/roxo e símbolos ✓ ✗ !":"Modo daltonismo desligado."); });
+try{ if(localStorage.getItem("freq-daltonico")==="1") aplicarDaltonismo(true); }catch(e){}
 
 /* ---------------- Situação da automação da catraca ---------------- */
 async function carregarLogAuto(){
