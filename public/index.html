@@ -189,9 +189,8 @@ body.daltonico .stat.j span::before{content:"! "}
   <section id="tab-chamada">
     <div class="bar">
       <div class="field"><label>Data da aula</label><input type="date" id="dataAula"></div>
-      <div class="field hide" style="justify-content:flex-end"><button class="btn pri" id="btnCatraca" type="button">🚪 Importar catraca</button></div>
-      <div class="field" style="justify-content:flex-end"><button class="btn ghost" id="todosP">Marcar todos presentes</button></div>
-      <div class="field so-gestor" style="justify-content:flex-end"><button class="btn danger" id="btnFechar" title="Lança falta para quem não tem presença registrada no dia">⏰ Fechar dia (faltas)</button></div>
+      <div class="field" style="flex:2 1 220px"><label>Buscar aluno</label><input type="search" id="buscaChamada" placeholder="Nome ou matrícula" autocomplete="off"></div>
+      <div hidden aria-hidden="true"><button id="btnCatraca" type="button"></button><button id="todosP" type="button"></button><button id="btnFechar" type="button"></button></div>
     </div>
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:-4px 0 6px"><input type="checkbox" id="soAula" style="width:auto;min-height:0"> Mostrar só quem tem aula neste dia</label>
     <div id="infoDia" class="note" style="margin:0 0 4px"></div>
@@ -600,8 +599,12 @@ function renderChamada(){
     box.innerHTML = `<div class="empty"><b>Nenhum aluno ativo neste filtro</b>Cadastre ou importe os alunos na aba <b>Alunos</b>.</div>`;
     return;
   }
+  const semAc=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+  const q=semAc($("#buscaChamada").value.trim()), qd=q.replace(/\D/g,"").replace(/^0+/,"");
+  const vis = q ? lista.filter(a=>semAc(a.nome).includes(q) || (qd && String(a.matricula||"").replace(/\D/g,"").replace(/^0+/,"").includes(qd))) : lista;
+  if(!vis.length){ box.innerHTML=`<div class="empty"><b>Nenhum aluno encontrado</b>Confira o nome ou a matrícula digitados.</div>`; return; }
   const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.just : null;
-  box.innerHTML = lista.map(a=>{
+  box.innerHTML = vis.map(a=>{
     const r=S.freqDia[a.id]||{}; const st=r.status||"";
     const id_=idade(a.nascimento);
     return `<div class="row" data-id="${esc(a.id)}">
@@ -643,6 +646,7 @@ async function salvarJust(alunoId){
   try{ await Store.saveFreq(`${data}_${alunoId}`, reg); toast("Justificativa salva."); }catch(e){ toast("Erro ao salvar justificativa."); }
 }
 
+$("#buscaChamada").addEventListener("input", renderChamada);
 $("#listaChamada").addEventListener("click", e=>{
   const b=e.target.closest("[data-st]"); if(b){ marcar(b.closest(".row").dataset.id, b.dataset.st); return; }
   const s=e.target.closest("[data-savejust]"); if(s){ salvarJust(s.dataset.savejust); }
