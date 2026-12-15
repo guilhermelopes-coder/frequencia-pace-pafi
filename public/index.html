@@ -57,6 +57,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-soft);bord
 .row-top{display:flex;align-items:center;gap:10px}
 .av{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#dde3ea;flex:0 0 52px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#556;font-size:17px;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
+.av{position:relative}.av[data-foto]{cursor:pointer}
+.av .cam{position:absolute;right:0;bottom:0;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.av.enviando{opacity:.5}
 .who{flex:1;min-width:0}
 .who .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .m{font-size:12px;color:var(--muted);margin-top:2px}
@@ -575,7 +578,11 @@ function statusAtest(a){
   if(dias<=30) return `<span class="tag warn">Atestado vence ${fmtData(a.atestadoValidade)}</span>`;
   return `<span class="tag ok">Atestado até ${fmtData(a.atestadoValidade)}</span>`;
 }
-function avatar(a){ return a.foto ? `<div class="av"><img src="${esc(blobUrl(a.foto))}" alt="" onerror="this.remove()"></div>` : `<div class="av">${esc(iniciais(a.nome))}</div>`; }
+function avatar(a){
+  const at=` data-foto="${esc(a.id)}" title="${a.foto?"Toque para trocar a foto":"Toque para adicionar a foto"}"`;
+  return a.foto ? `<div class="av"${at}><img src="${esc(blobUrl(a.foto))}" alt="" onerror="this.remove()"></div>`
+                : `<div class="av"${at}>${esc(iniciais(a.nome))}<span class="cam">📷</span></div>`;
+}
 
 /* ---------------- Render: chamada ---------------- */
 function renderChamada(){
@@ -1239,6 +1246,29 @@ async function importarFotos(files){
     + (semAluno.length?`<br><b>${semAluno.length}</b> arquivo(s) sem aluno correspondente: ${semAluno.slice(0,30).map(esc).join(", ")}${semAluno.length>30?"…":""}`:"")
     + (erros.length?`<br>Erros: ${erros.slice(0,10).map(esc).join("; ")}`:"");
 }
+/* ---------------- Foto rápida: tocar no círculo do aluno ---------------- */
+const inFotoRapida=document.createElement("input");
+inFotoRapida.type="file"; inFotoRapida.accept="image/*"; inFotoRapida.style.display="none";
+document.body.appendChild(inFotoRapida);
+let fotoAlvo=null;
+document.addEventListener("click", e=>{
+  const av=e.target.closest(".list [data-foto]"); if(!av) return;
+  e.stopPropagation(); e.preventDefault();
+  fotoAlvo=av.dataset.foto; inFotoRapida.value=""; inFotoRapida.click();
+}, true);
+inFotoRapida.addEventListener("change", async ()=>{
+  const f=inFotoRapida.files[0]; const id=fotoAlvo; fotoAlvo=null; if(!f||!id) return;
+  const a=S.alunos.find(x=>x.id===id); if(!a) return;
+  const avs=$$(`[data-foto="${CSS.escape(id)}"]`); avs.forEach(el=>el.classList.add("enviando"));
+  try{
+    const red=await reduzirImagem(f, 400);
+    const ref=await Store.upload(red);
+    const d=stripId(a); d.foto=ref; d.atualizadoEm=new Date().toISOString();
+    await Store.saveAluno(id, d);
+    a.foto=ref; renderAtual();
+    toast(`Foto de ${String(a.nome||"").split(" ")[0]} salva.`);
+  }catch(err){ avs.forEach(el=>el.classList.remove("enviando")); toast("Não foi possível salvar a foto: "+(err.message||err.code||"sem permissão")); }
+});
 $("#btnFotos").addEventListener("click", ()=>{ $("#fotosMsg").textContent=""; $("#ovFotos").classList.add("on"); });
 ["#inFotosLote","#inFotosPasta"].forEach(s=>$(s).addEventListener("change", async e=>{ const fs=e.target.files; const c=[...fs]; e.target.value=""; await importarFotos(c); }));
 
