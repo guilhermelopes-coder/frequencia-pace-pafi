@@ -1,0 +1,15 @@
+{
+  "id": "/painel.html",
+  "name": "Painel de Frequência PACE & PAFI",
+  "short_name": "Painel PACE/PAFI",
+  "lang": "pt-BR",
+  "start_url": "/painel.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#c8102e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

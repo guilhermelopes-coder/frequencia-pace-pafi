@@ -10,6 +10,7 @@ const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 const { OAuth2Client } = require("google-auth-library");
 const { presencasCatraca, faltasDoDia } = require("./lib/regras");
+const { dadosPainel } = require("./lib/painel");
 
 const PORT = process.env.PORT || 3000;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -311,6 +312,16 @@ app.get("/api/automacao/log", autenticar, exigeGestor, async (req, res) => {
   res.json(r.rows);
 });
 
+/* ---------------- painel do celular (só totais, sem nomes) ---------------- */
+app.get("/api/painel", autenticar, exigePapel, async (req, res) => {
+  const hoje = String(req.query.data || "");
+  if (!DATA_RE.test(hoje)) return res.status(400).json({ erro: "Envie data (AAAA-MM-DD)." });
+  try {
+    res.set("Cache-Control", "no-store");
+    res.json(await dadosPainel(pool, hoje));
+  } catch (e) { console.error("painel:", e.message); res.status(500).json({ erro: "Não foi possível montar o painel." }); }
+});
+
 /* ---------------- importação do backup do app antigo ---------------- */
 app.post("/api/importar", autenticar, express.json({ limit: "200mb" }), async (req, res) => {
   if (req.user.papel !== "admin") return res.status(403).json({ erro: "Somente o administrador importa backups." });
@@ -344,7 +355,7 @@ app.post("/api/importar", autenticar, express.json({ limit: "200mb" }), async (r
 
 /* ---------------- front-end ---------------- */
 app.use(express.static(path.join(__dirname, "public"), { index: "index.html", maxAge: "1h",
-  setHeaders: (res, p) => { if (p.endsWith("index.html") || p.endsWith("sw.js")) res.set("Cache-Control", "no-cache"); } }));
+  setHeaders: (res, p) => { if (p.endsWith(".html") || p.endsWith("sw.js")) res.set("Cache-Control", "no-cache"); } }));
 app.get("*", (req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 
 migrar().then(() => app.listen(PORT, () => console.log(`Frequência PACE & PAFI rodando na porta ${PORT}`)))
