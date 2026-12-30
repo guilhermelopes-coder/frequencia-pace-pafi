@@ -19,7 +19,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-u
 header{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:17px;margin:0}
 h2{font-size:15px;margin:0 0 10px}
-header button{background:transparent;color:#fff;border:1px solid #ffffff90;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:600}
+header button:active{background:#ffffff30}
+header button:disabled{opacity:.75}
+header button{min-width:122px;background:transparent;color:#fff;border:1px solid #ffffff90;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:600}
 main{max-width:560px;margin:auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .corpo{display:grid;gap:12px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -43,6 +45,7 @@ main{max-width:560px;margin:auto;padding:12px 12px calc(24px + env(safe-area-ins
 <body>
 <header><h1>Painel PACE &amp; PAFI</h1><button id="at" type="button">Atualizar</button></header>
 <main>
+  <p id="quando" class="nota" role="status" style="margin:0" hidden></p>
   <div id="msg" class="aviso" role="status" hidden></div>
   <div id="login" class="card" hidden><h2>Entre com a conta da ACM Rio</h2><div id="g"></div></div>
   <div id="corpo" class="corpo" hidden>
@@ -59,7 +62,7 @@ main{max-width:560px;margin:auto;padding:12px 12px calc(24px + env(safe-area-ins
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const F = { proj: "", uni: "" };
-let D = null, seq = 0, gOk = false;
+let D = null, seq = 0, gOk = false, tBotao;
 try { Object.assign(F, JSON.parse(localStorage.getItem("painel-filtros") || "{}")); } catch (e) {}
 
 const hoje = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
@@ -108,23 +111,48 @@ function pintar() {
     : Date.now() - u > 48 * 36e5 ? `A catraca não envia dados desde ${q}. Os números podem estar incompletos.` : "");
 }
 
-async function carregar() {
-  const n = ++seq;
-  $("#at").disabled = true;
+const hora = d => new Date(d).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+function botao(txt, travado) {
+  clearTimeout(tBotao);
+  $("#at").textContent = txt; $("#at").disabled = !!travado;
+}
+// Mostra quando a tela foi atualizada e quando a catraca mandou dados pela última vez.
+function mostrarQuando() {
+  const u = D && D.ultimaCatraca && new Date(D.ultimaCatraca);
+  const c = u ? u.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "sem envio";
+  $("#quando").textContent = `Tela atualizada às ${hora(Date.now())}. Último envio da catraca: ${c}.`;
+  $("#quando").hidden = false;
+}
+
+async function carregar(manual) {
+  const n = ++seq, ctl = new AbortController();
+  const limite = setTimeout(() => ctl.abort(), 15000);
+  let feito = false;
+  botao("Atualizando…", true);
   try {
-    const r = await fetch("/api/painel?data=" + hoje(), { credentials: "same-origin" });
+    // no toque, o "Atualizando…" fica visível por pelo menos meio segundo
+    const [r] = await Promise.all([
+      fetch("/api/painel?data=" + hoje(), { credentials: "same-origin", cache: "no-store", signal: ctl.signal }),
+      new Promise(s => setTimeout(s, manual ? 500 : 0))
+    ]);
     if (n !== seq) return;
     if (r.status === 401) {
-      D = null; $("#corpo").hidden = true; $("#login").hidden = false; aviso("");
+      D = null; $("#corpo").hidden = true; $("#login").hidden = false; $("#quando").hidden = true; aviso("");
       entrar(); return;
     }
     const j = await r.json().catch(() => ({}));
     if (n !== seq) return;
     if (!r.ok) throw new Error(j.erro || "Não foi possível carregar o painel.");
-    D = j; $("#login").hidden = true; $("#corpo").hidden = false; pintar();
+    D = j; $("#login").hidden = true; $("#corpo").hidden = false; pintar(); mostrarQuando(); feito = true;
   } catch (e) {
-    if (n === seq) aviso(e instanceof TypeError ? "Sem conexão. Toque em Atualizar para tentar de novo." : e.message);
-  } finally { if (n === seq) $("#at").disabled = false; }
+    if (n === seq) aviso(e.name === "AbortError" ? "O servidor demorou a responder. Toque em Atualizar para tentar de novo." : e instanceof TypeError ? "Sem conexão. Toque em Atualizar para tentar de novo." : e.message);
+  } finally {
+    clearTimeout(limite);
+    if (n === seq) {
+      botao(manual && feito ? "Atualizado ✓" : "Atualizar");
+      if (manual && feito) tBotao = setTimeout(() => botao("Atualizar"), 2000);
+    }
+  }
 }
 
 async function entrar() {
@@ -152,7 +180,7 @@ async function entrar() {
   try { localStorage.setItem("painel-filtros", JSON.stringify(F)); } catch (_) {}
   pintar();
 }));
-$("#at").onclick = carregar;
+$("#at").onclick = () => carregar(true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) carregar(); });
 setInterval(() => { if (!document.hidden) carregar(); }, 300000);
 carregar();
